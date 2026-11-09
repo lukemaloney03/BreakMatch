@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    {% include "core/bootstrap.html" %}
+    {% load bootstrap4 %}
+    <link rel="stylesheet" href="{%static 'breakmatch.css' %}" />
+</head>
+<body>
+    {% include "core/navigation.html" %}
+    {% include "core/header.html" %}
+    <div class="container login">
+        <div class="jumbotron">
+            <h1>Login</h1>
+            <form action="/login/" method="POST">
+                {% csrf_token %}
+                {% bootstrap_form login_form %}
+                <input type="submit" class="btn btn-primary" value="Login" />
+                <br/>
+                Click <a href="/join">here</a> to join.
+            </form>
+        </div>
+    </div>
+</body>
+</html>

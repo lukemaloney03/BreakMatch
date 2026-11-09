@@ -16,7 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from breakmatch import views as breakmatch_views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path('', breakmatch_views.dashboard),
+    path('profile/', breakmatch_views.profile),
+    path('about/', breakmatch_views.about),
+    path('join/', breakmatch_views.user_join),
+    path('login/', breakmatch_views.user_login),
+    path('logout/', breakmatch_views.user_logout),
 ]

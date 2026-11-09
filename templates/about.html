@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    {% include "core/bootstrap.html" %}
+    <link rel="stylesheet" href="{%static 'breakmatch.css' %}" />
+</head>
+<body>
+    {% include "core/navigation.html" %}
+    {% include "core/header.html" %}
+    <div>
+        <img src="{%static 'selfie.jpg' %}"/>
+        <div>
+            <h3>About</h3>
+            <p>
+                Hi, my name is Luke Maloney. I'm from San Clemente, California and I'm currently majoring in Computer Science at Chico State.
+                Outside of class and work, I like to be outside whenever I can. Most of the time that means going for a run, hike, or going surfing.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

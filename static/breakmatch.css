@@ -1,0 +1,49 @@
+body {
+    padding: 40px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+h1 {
+    text-align: center;
+    font-size: 32px;
+    padding-top: 6px;
+}
+
+div {
+    display: flex;
+    gap: 20px;
+}
+img {
+    width: 250px;
+    height: 250px;
+    border: 1.5px solid black;
+}
+div div {
+    display: block;
+    padding: 12px;
+}
+
+.join {
+    display: block;
+}
+
+.login {
+    display: block;
+}
+
+.jumbotron {
+    display: block;
+    margin-top: 6px;
+}
+
+.jumbotron .form-group {
+    padding: 0px;
+}
+
+.jumbotron .form-row {
+    padding: 0px;
+}
+
+.jumbotron .form-col {
+    padding: 0px;
+}
