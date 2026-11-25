@@ -1,0 +1,79 @@
+[
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 1,
+    "fields": {
+      "name": "Salt Creek",
+      "latitude": "33.471572",
+      "longitude": "-117.719919",
+      "break_type": "Reef",
+      "preferred_swell_direction": 215
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 2,
+    "fields": {
+      "name": "Strands",
+      "latitude": "33.466000",
+      "longitude": "-117.714000",
+      "break_type": "Beach",
+      "preferred_swell_direction": 215
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 3,
+    "fields": {
+      "name": "Doheny State Beach",
+      "latitude": "33.458411",
+      "longitude": "-117.674175",
+      "break_type": "Point",
+      "preferred_swell_direction": 195
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 4,
+    "fields": {
+      "name": "T-Street",
+      "latitude": "33.416110",
+      "longitude": "-117.617500",
+      "break_type": "Reef",
+      "preferred_swell_direction": 210
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 5,
+    "fields": {
+      "name": "San Clemente Pier",
+      "latitude": "33.419690",
+      "longitude": "-117.620140",
+      "break_type": "Beach",
+      "preferred_swell_direction": 215
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 6,
+    "fields": {
+      "name": "North Beach",
+      "latitude": "33.429811",
+      "longitude": "-117.631261",
+      "break_type": "Beach",
+      "preferred_swell_direction": 220
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 7,
+    "fields": {
+      "name": "Calafia State Beach",
+      "latitude": "33.406887",
+      "longitude": "-117.608690",
+      "break_type": "Beach",
+      "preferred_swell_direction": 210
+    }
+  }
+]
