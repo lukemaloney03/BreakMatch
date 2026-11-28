@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     {% load static %}
+    {% load bootstrap4 %}
     <meta charset="utf-8">
     {% include "core/bootstrap.html" %}
     <link rel="stylesheet" href="{%static 'breakmatch.css' %}" />
@@ -9,12 +10,52 @@
 <body>
     {% include "core/navigation.html" %}
     {% include "core/header.html" %}
-    <div>
-        <div>
-            <p>
-                Profile Page!!
-            </p>
+    <main class="container">
+        <h1>Profile</h1>
+
+        <h2>My Boards</h2>
+        {% if surfboards %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Length</th>
+                        <th>Volume</th>
+                        <th>Wave range</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for surfboard in surfboards %}
+                        <tr>
+                            <td>{{ surfboard.name }}</td>
+                            <td>{{ surfboard.board_type }}</td>
+                            <td>{{ surfboard.length }}</td>
+                            <td>{{ surfboard.volume }} L</td>
+                            <td>{{ surfboard.minimum_wave_height }}–{{ surfboard.maximum_wave_height }} ft</td>
+                            <td>
+                                <form action="/boards/{{ surfboard.id }}/delete/" method="POST">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No boards saved yet.</p>
+        {% endif %}
+
+        <div class="jumbotron">
+            <h2>Add Board</h2>
+            <form method="POST">
+                {% csrf_token %}
+                {% bootstrap_form surfboard_form %}
+                <button class="btn btn-primary" type="submit">Add Board</button>
+            </form>
         </div>
-    </div>
+    </main>
 </body>
 </html>

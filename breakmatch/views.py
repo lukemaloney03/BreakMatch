@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
-from breakmatch.forms import JoinForm, LoginForm
+from breakmatch.forms import JoinForm, LoginForm, SurfboardForm
+from breakmatch.models import Surfboard
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponse
@@ -8,8 +9,27 @@ from django.http import HttpResponse
 def dashboard(request):
     return render(request, 'dashboard.html')
 
+@login_required(login_url='/login/')
 def profile(request):
-    return render(request, 'profile.html')
+    surfboard_form = SurfboardForm(request.POST or None)
+    if request.method == 'POST' and surfboard_form.is_valid():
+        surfboard = surfboard_form.save(commit=False)
+        surfboard.owner = request.user
+        surfboard.save()
+        return redirect('/profile/')
+
+    page_data = {
+        'surfboards': Surfboard.objects.filter(owner=request.user),
+        'surfboard_form': surfboard_form,
+    }
+    return render(request, 'profile.html', page_data)
+
+
+@login_required(login_url='/login/')
+def delete_surfboard(request, surfboard_id):
+    if request.method == 'POST':
+        Surfboard.objects.filter(id=surfboard_id, owner=request.user).delete()
+    return redirect('/profile/')
 
 def about(request):
     return render(request, 'about.html')

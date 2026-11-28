@@ -22,6 +22,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path('', breakmatch_views.dashboard),
     path('profile/', breakmatch_views.profile),
+    path('boards/<int:surfboard_id>/delete/', breakmatch_views.delete_surfboard),
     path('about/', breakmatch_views.about),
     path('join/', breakmatch_views.user_join),
     path('login/', breakmatch_views.user_login),

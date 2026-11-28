@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from breakmatch.models import Surfboard
     
 class JoinForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
@@ -14,3 +15,16 @@ class JoinForm(forms.ModelForm):
 class LoginForm(forms.Form):
     username = forms.CharField()
     password = forms.CharField(widget=forms.PasswordInput())
+
+
+class SurfboardForm(forms.ModelForm):
+    class Meta:
+        model = Surfboard
+        fields = (
+            'name',
+            'board_type',
+            'length',
+            'volume',
+            'minimum_wave_height',
+            'maximum_wave_height',
+        )
