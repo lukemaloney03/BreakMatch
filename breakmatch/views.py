@@ -2,8 +2,14 @@ from datetime import datetime
 
 from django.shortcuts import render, redirect
 from requests import RequestException
-from breakmatch.forms import JoinForm, LoginForm, SpotPreferenceForm, SurfboardForm
-from breakmatch.models import SpotPreference, Surfboard, SurfSpot
+from breakmatch.forms import (
+    JoinForm,
+    LoginForm,
+    SpotPreferenceForm,
+    SurfboardForm,
+    SurfSessionForm,
+)
+from breakmatch.models import SpotPreference, Surfboard, SurfSession, SurfSpot
 from breakmatch.open_meteo import get_marine_forecast, get_wind_forecast
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
@@ -54,11 +60,17 @@ def dashboard(request):
 
 @login_required(login_url='/login/')
 def profile(request):
+    session_form = SurfSessionForm()
+    session_form.fields['board'].queryset = Surfboard.objects.filter(
+        owner=request.user
+    )
     page_data = {
         'surfboards': Surfboard.objects.filter(owner=request.user),
         'surfboard_form': SurfboardForm(),
         'spot_preferences': SpotPreference.objects.filter(user=request.user),
         'spot_preference_form': SpotPreferenceForm(),
+        'sessions': SurfSession.objects.filter(surfer=request.user),
+        'session_form': session_form,
     }
     return render(request, 'profile.html', page_data)
 
@@ -101,6 +113,27 @@ def delete_spot(request, preference_id):
         SpotPreference.objects.filter(
             id=preference_id, user=request.user
         ).delete()
+    return redirect('/profile/')
+
+
+@login_required(login_url='/login/')
+def save_session(request):
+    if request.method == 'POST':
+        session_form = SurfSessionForm(request.POST)
+        session_form.fields['board'].queryset = Surfboard.objects.filter(
+            owner=request.user
+        )
+        if session_form.is_valid():
+            session = session_form.save(commit=False)
+            session.surfer = request.user
+            session.save()
+    return redirect('/profile/')
+
+
+@login_required(login_url='/login/')
+def delete_session(request, session_id):
+    if request.method == 'POST':
+        SurfSession.objects.filter(id=session_id, surfer=request.user).delete()
     return redirect('/profile/')
 
 def about(request):

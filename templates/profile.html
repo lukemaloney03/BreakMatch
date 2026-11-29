@@ -100,6 +100,52 @@
                 <button class="btn btn-primary" type="submit">Save Spot</button>
             </form>
         </div>
+
+        <h2>Surf Sessions</h2>
+        {% if sessions %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Spot</th>
+                        <th>Board</th>
+                        <th>Minutes</th>
+                        <th>Rating</th>
+                        <th>Notes</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                        <tr>
+                            <td>{{ session.date_and_time|date:"M j, Y g:i A" }}</td>
+                            <td>{{ session.spot }}</td>
+                            <td>{{ session.board|default:"—" }}</td>
+                            <td>{{ session.duration }}</td>
+                            <td>{{ session.rating }}/5</td>
+                            <td>{{ session.notes|default:"—" }}</td>
+                            <td>
+                                <form action="/sessions/{{ session.id }}/delete/" method="POST">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No sessions logged yet.</p>
+        {% endif %}
+
+        <div class="jumbotron">
+            <h2>Log Session</h2>
+            <form action="/sessions/save/" method="POST">
+                {% csrf_token %}
+                {% bootstrap_form session_form %}
+                <button class="btn btn-primary" type="submit">Log Session</button>
+            </form>
+        </div>
     </main>
 </body>
 </html>

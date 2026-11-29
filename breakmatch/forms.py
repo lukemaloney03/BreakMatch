@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
-from breakmatch.models import SpotPreference, Surfboard
+from breakmatch.models import SpotPreference, Surfboard, SurfSession
     
 class JoinForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
@@ -40,3 +40,22 @@ class SpotPreferenceForm(forms.ModelForm):
             'preferred_wind_speed',
             'preferred_tide',
         )
+
+
+class SurfSessionForm(forms.ModelForm):
+    rating = forms.IntegerField(min_value=1, max_value=5)
+
+    class Meta:
+        model = SurfSession
+        fields = (
+            'spot',
+            'board',
+            'date_and_time',
+            'duration',
+            'rating',
+            'notes',
+        )
+        labels = {'duration': 'Duration (minutes)'}
+        widgets = {
+            'date_and_time': forms.DateTimeInput(attrs={'type': 'datetime-local'})
+        }

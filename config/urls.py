@@ -26,6 +26,8 @@ urlpatterns = [
     path('boards/<int:board_id>/delete/', breakmatch_views.delete_board),
     path('spots/save/', breakmatch_views.save_spot),
     path('spots/<int:preference_id>/delete/', breakmatch_views.delete_spot),
+    path('sessions/save/', breakmatch_views.save_session),
+    path('sessions/<int:session_id>/delete/', breakmatch_views.delete_session),
     path('about/', breakmatch_views.about),
     path('join/', breakmatch_views.user_join),
     path('login/', breakmatch_views.user_login),
