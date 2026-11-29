@@ -1,13 +1,56 @@
+from datetime import datetime
+
 from django.shortcuts import render, redirect
+from requests import RequestException
 from breakmatch.forms import JoinForm, LoginForm, SpotPreferenceForm, SurfboardForm
-from breakmatch.models import SpotPreference, Surfboard
+from breakmatch.models import SpotPreference, Surfboard, SurfSpot
+from breakmatch.open_meteo import get_marine_forecast, get_wind_forecast
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponse
 
-@login_required(login_url='/login/')
 def dashboard(request):
-    return render(request, 'dashboard.html')
+    spots = SurfSpot.objects.all()
+    spot_id = request.GET.get('spot')
+    if spot_id and spot_id.isdigit():
+        selected_spot = spots.filter(id=spot_id).first() or spots.first()
+    else:
+        selected_spot = spots.first()
+
+    forecasts = []
+    if selected_spot:
+        try:
+            marine = get_marine_forecast(selected_spot)
+            wind = get_wind_forecast(selected_spot)
+            now = datetime.now()
+            for index, time in enumerate(marine['time']):
+                forecast_time = datetime.fromisoformat(time)
+                if (
+                    forecast_time >= now
+                    and forecast_time.hour in (6, 9, 12, 15, 18)
+                ):
+                    forecasts.append({
+                        'time': forecast_time.strftime('%a %b %d, %I %p'),
+                        'wave_height': marine['wave_height'][index],
+                        'swell_height': marine['swell_wave_height'][index],
+                        'swell_direction': marine['swell_wave_direction'][index],
+                        'swell_period': marine['swell_wave_period'][index],
+                        'wind_speed': wind['wind_speed_10m'][index],
+                        'wind_direction': wind['wind_direction_10m'][index],
+                        'tide': marine['sea_level_height_msl'][index],
+                        'water_temperature': marine['sea_surface_temperature'][index],
+                    })
+                if len(forecasts) == 10:
+                    break
+        except RequestException:
+            pass
+
+    page_data = {
+        'spots': spots,
+        'selected_spot': selected_spot,
+        'forecasts': forecasts,
+    }
+    return render(request, 'dashboard.html', page_data)
 
 @login_required(login_url='/login/')
 def profile(request):

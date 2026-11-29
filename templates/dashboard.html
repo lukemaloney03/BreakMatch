@@ -9,12 +9,57 @@
 <body>
     {% include "core/navigation.html" %}
     {% include "core/header.html" %}
-    <div>
-        <div>
-            <p>
-                Dashboard Page!!
-            </p>
-        </div>
-    </div>
+    <main class="container">
+        <h1>Surf Forecast</h1>
+
+        {% if spots %}
+            <form class="form-inline mb-4" method="GET">
+                <label class="mr-2" for="spot">Surf spot</label>
+                <select class="form-control mr-2" id="spot" name="spot">
+                    {% for spot in spots %}
+                        <option value="{{ spot.id }}" {% if spot == selected_spot %}selected{% endif %}>
+                            {{ spot.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-primary" type="submit">View Forecast</button>
+            </form>
+
+            <h2>{{ selected_spot.name }}</h2>
+            {% if forecasts %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Waves</th>
+                            <th>Swell</th>
+                            <th>Wind</th>
+                            <th>Tide</th>
+                            <th>Water</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for forecast in forecasts %}
+                            <tr>
+                                <td>{{ forecast.time }}</td>
+                                <td>{{ forecast.wave_height }} ft</td>
+                                <td>
+                                    {{ forecast.swell_height }} ft at {{ forecast.swell_period }} s,
+                                    {{ forecast.swell_direction }}°
+                                </td>
+                                <td>{{ forecast.wind_speed }} mph, {{ forecast.wind_direction }}°</td>
+                                <td>{{ forecast.tide }} ft</td>
+                                <td>{{ forecast.water_temperature }}°C</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Forecast unavailable right now.</p>
+            {% endif %}
+        {% else %}
+            <p>Load the surf spot fixture to view forecasts.</p>
+        {% endif %}
+    </main>
 </body>
 </html>
