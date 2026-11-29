@@ -111,6 +111,7 @@
                         <th>Board</th>
                         <th>Minutes</th>
                         <th>Rating</th>
+                        <th>Conditions</th>
                         <th>Notes</th>
                         <th></th>
                     </tr>
@@ -123,6 +124,15 @@
                             <td>{{ session.board|default:"—" }}</td>
                             <td>{{ session.duration }}</td>
                             <td>{{ session.rating }}/5</td>
+                            <td>
+                                {% if session.sessionconditions %}
+                                    {{ session.sessionconditions.wave_height }} ft waves,
+                                    {{ session.sessionconditions.swell_period }} s swell,
+                                    {{ session.sessionconditions.wind_speed }} mph wind
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
                             <td>{{ session.notes|default:"—" }}</td>
                             <td>
                                 <form action="/sessions/{{ session.id }}/delete/" method="POST">

@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from requests import RequestException
 from breakmatch.forms import (
     JoinForm,
@@ -9,7 +10,13 @@ from breakmatch.forms import (
     SurfboardForm,
     SurfSessionForm,
 )
-from breakmatch.models import SpotPreference, Surfboard, SurfSession, SurfSpot
+from breakmatch.models import (
+    SessionConditions,
+    SpotPreference,
+    Surfboard,
+    SurfSession,
+    SurfSpot,
+)
 from breakmatch.open_meteo import get_marine_forecast, get_wind_forecast
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
@@ -28,7 +35,7 @@ def dashboard(request):
         try:
             marine = get_marine_forecast(selected_spot)
             wind = get_wind_forecast(selected_spot)
-            now = datetime.now()
+            now = timezone.localtime().replace(tzinfo=None)
             for index, time in enumerate(marine['time']):
                 forecast_time = datetime.fromisoformat(time)
                 if (
@@ -116,6 +123,35 @@ def delete_spot(request, preference_id):
     return redirect('/profile/')
 
 
+def save_conditions(session):
+    try:
+        marine = get_marine_forecast(session.spot)
+        wind = get_wind_forecast(session.spot)
+    except RequestException:
+        return
+
+    session_time = timezone.localtime(session.date_and_time).replace(tzinfo=None)
+    index = min(
+        range(len(marine['time'])),
+        key=lambda i: abs(datetime.fromisoformat(marine['time'][i]) - session_time),
+    )
+    forecast_time = datetime.fromisoformat(marine['time'][index])
+    if abs(forecast_time - session_time).total_seconds() > 3600:
+        return
+
+    SessionConditions.objects.create(
+        session=session,
+        wave_height=marine['wave_height'][index],
+        swell_height=marine['swell_wave_height'][index],
+        swell_direction=marine['swell_wave_direction'][index],
+        swell_period=marine['swell_wave_period'][index],
+        wind_speed=wind['wind_speed_10m'][index],
+        wind_direction=wind['wind_direction_10m'][index],
+        sea_level=marine['sea_level_height_msl'][index],
+        water_temperature=marine['sea_surface_temperature'][index],
+    )
+
+
 @login_required(login_url='/login/')
 def save_session(request):
     if request.method == 'POST':
@@ -127,6 +163,7 @@ def save_session(request):
             session = session_form.save(commit=False)
             session.surfer = request.user
             session.save()
+            save_conditions(session)
     return redirect('/profile/')
 
 
