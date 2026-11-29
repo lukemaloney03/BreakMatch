@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
-from breakmatch.forms import JoinForm, LoginForm, SurfboardForm
-from breakmatch.models import Surfboard
+from breakmatch.forms import JoinForm, LoginForm, SpotPreferenceForm, SurfboardForm
+from breakmatch.models import SpotPreference, Surfboard
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponse
@@ -11,24 +11,53 @@ def dashboard(request):
 
 @login_required(login_url='/login/')
 def profile(request):
-    surfboard_form = SurfboardForm(request.POST or None)
-    if request.method == 'POST' and surfboard_form.is_valid():
-        surfboard = surfboard_form.save(commit=False)
-        surfboard.owner = request.user
-        surfboard.save()
-        return redirect('/profile/')
-
     page_data = {
         'surfboards': Surfboard.objects.filter(owner=request.user),
-        'surfboard_form': surfboard_form,
+        'surfboard_form': SurfboardForm(),
+        'spot_preferences': SpotPreference.objects.filter(user=request.user),
+        'spot_preference_form': SpotPreferenceForm(),
     }
     return render(request, 'profile.html', page_data)
 
 
 @login_required(login_url='/login/')
-def delete_surfboard(request, surfboard_id):
+def save_board(request):
     if request.method == 'POST':
-        Surfboard.objects.filter(id=surfboard_id, owner=request.user).delete()
+        board_form = SurfboardForm(request.POST)
+        if board_form.is_valid():
+            board = board_form.save(commit=False)
+            board.owner = request.user
+            board.save()
+    return redirect('/profile/')
+
+
+@login_required(login_url='/login/')
+def delete_board(request, board_id):
+    if request.method == 'POST':
+        Surfboard.objects.filter(id=board_id, owner=request.user).delete()
+    return redirect('/profile/')
+
+
+@login_required(login_url='/login/')
+def save_spot(request):
+    if request.method == 'POST':
+        spot_form = SpotPreferenceForm(request.POST)
+        if spot_form.is_valid():
+            preference = spot_form.save(commit=False)
+            SpotPreference.objects.filter(
+                user=request.user, spot=preference.spot
+            ).delete()
+            preference.user = request.user
+            preference.save()
+    return redirect('/profile/')
+
+
+@login_required(login_url='/login/')
+def delete_spot(request, preference_id):
+    if request.method == 'POST':
+        SpotPreference.objects.filter(
+            id=preference_id, user=request.user
+        ).delete()
     return redirect('/profile/')
 
 def about(request):

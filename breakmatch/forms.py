@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
-from breakmatch.models import Surfboard
+from breakmatch.models import SpotPreference, Surfboard
     
 class JoinForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
@@ -27,4 +27,16 @@ class SurfboardForm(forms.ModelForm):
             'volume',
             'minimum_wave_height',
             'maximum_wave_height',
+        )
+
+
+class SpotPreferenceForm(forms.ModelForm):
+    class Meta:
+        model = SpotPreference
+        fields = (
+            'spot',
+            'preferred_wave_height',
+            'preferred_period',
+            'preferred_wind_speed',
+            'preferred_tide',
         )

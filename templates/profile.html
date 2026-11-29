@@ -50,10 +50,54 @@
 
         <div class="jumbotron">
             <h2>Add Board</h2>
-            <form method="POST">
+            <form action="/boards/save/" method="POST">
                 {% csrf_token %}
                 {% bootstrap_form surfboard_form %}
                 <button class="btn btn-primary" type="submit">Add Board</button>
+            </form>
+        </div>
+
+        <h2>Saved Spots</h2>
+        {% if spot_preferences %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Spot</th>
+                        <th>Wave height</th>
+                        <th>Period</th>
+                        <th>Wind speed</th>
+                        <th>Tide</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for preference in spot_preferences %}
+                        <tr>
+                            <td>{{ preference.spot }}</td>
+                            <td>{{ preference.preferred_wave_height }}</td>
+                            <td>{{ preference.preferred_period }}</td>
+                            <td>{{ preference.preferred_wind_speed }}</td>
+                            <td>{{ preference.preferred_tide }}</td>
+                            <td>
+                                <form action="/spots/{{ preference.id }}/delete/" method="POST">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No spots saved yet.</p>
+        {% endif %}
+
+        <div class="jumbotron">
+            <h2>Save Spot</h2>
+            <form action="/spots/save/" method="POST">
+                {% csrf_token %}
+                {% bootstrap_form spot_preference_form %}
+                <button class="btn btn-primary" type="submit">Save Spot</button>
             </form>
         </div>
     </main>
