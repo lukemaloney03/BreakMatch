@@ -5,12 +5,20 @@ MARINE_URL = 'https://marine-api.open-meteo.com/v1/marine'
 WEATHER_URL = 'https://api.open-meteo.com/v1/forecast'
 
 
-def get_marine_forecast(spot):
-    response = requests.get(
+def get_forecasts(spots):
+    spots = list(spots)
+    if not spots:
+        return []
+
+    # batch spots or make 14 requests
+    coordinates = {
+        'latitude': ','.join(str(spot.latitude) for spot in spots),
+        'longitude': ','.join(str(spot.longitude) for spot in spots),
+    }
+    marine_response = requests.get(
         MARINE_URL,
         params={
-            'latitude': spot.latitude,
-            'longitude': spot.longitude,
+            **coordinates,
             'hourly': (
                 'wave_height,swell_wave_height,swell_wave_direction,'
                 'swell_wave_period,sea_level_height_msl,'
@@ -22,16 +30,10 @@ def get_marine_forecast(spot):
         },
         timeout=10,
     )
-    response.raise_for_status()
-    return response.json()['hourly']
-
-
-def get_wind_forecast(spot):
-    response = requests.get(
+    wind_response = requests.get(
         WEATHER_URL,
         params={
-            'latitude': spot.latitude,
-            'longitude': spot.longitude,
+            **coordinates,
             'hourly': 'wind_speed_10m,wind_direction_10m',
             'wind_speed_unit': 'mph',
             'timezone': 'America/Los_Angeles',
@@ -39,5 +41,21 @@ def get_wind_forecast(spot):
         },
         timeout=10,
     )
-    response.raise_for_status()
-    return response.json()['hourly']
+    marine_response.raise_for_status()
+    wind_response.raise_for_status()
+
+    marine_data = marine_response.json()
+    wind_data = wind_response.json()
+    # one spot comes back shaped different for some reason
+    if len(spots) == 1:
+        marine_data = [marine_data]
+        wind_data = [wind_data]
+
+    return [
+        {
+            'spot': spot,
+            'marine': marine['hourly'],
+            'wind': wind['hourly'],
+        }
+        for spot, marine, wind in zip(spots, marine_data, wind_data)
+    ]

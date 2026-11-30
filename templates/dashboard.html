@@ -25,6 +25,16 @@
                 <button class="btn btn-primary" type="submit">View Forecast</button>
             </form>
 
+            {% if recommendation %}
+                <div class="alert alert-info">
+                    <strong>Recommended:</strong>
+                    {{ recommendation.spot.name }} at {{ recommendation.time }}
+                    {% if recommended_board %}
+                        with {{ recommended_board.name }}
+                    {% endif %}
+                </div>
+            {% endif %}
+
             <h2>{{ selected_spot.name }}</h2>
             {% if forecasts %}
                 <table class="table">
@@ -41,7 +51,12 @@
                     <tbody>
                         {% for forecast in forecasts %}
                             <tr>
-                                <td>{{ forecast.time }}</td>
+                                <td>
+                                    {{ forecast.time }}
+                                    {% if forecast == spot_recommendation %}
+                                        <span class="badge badge-primary">Best here</span>
+                                    {% endif %}
+                                </td>
                                 <td>{{ forecast.wave_height }} ft</td>
                                 <td>
                                     {{ forecast.swell_height }} ft at {{ forecast.swell_period }} s,

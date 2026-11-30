@@ -17,51 +17,148 @@ from breakmatch.models import (
     SurfSession,
     SurfSpot,
 )
-from breakmatch.open_meteo import get_marine_forecast, get_wind_forecast
+from breakmatch.open_meteo import get_forecasts
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponse
 
+
+def forecast_score(forecast, preference, sessions):
+    wave_height = float(forecast['wave_height'])
+    swell_period = float(forecast['swell_period'])
+    wind_speed = float(forecast['wind_speed'])
+
+    if preference:
+        score = -(
+            abs(wave_height - float(preference.preferred_wave_height))
+            + abs(swell_period - float(preference.preferred_period))
+            + abs(wind_speed - float(preference.preferred_wind_speed))
+            + abs(float(forecast['tide']) - float(preference.preferred_tide))
+        )
+    else:
+        score = swell_period - wind_speed
+
+    # close enough to something they already rated
+    for session in sessions:
+        conditions = session.sessionconditions
+        if (
+            abs(wave_height - float(conditions.wave_height)) <= 1
+            and abs(swell_period - float(conditions.swell_period)) <= 2
+        ):
+            score += session.rating - 3
+
+    return score
+
+
+def recommend_board(boards, wave_height):
+    for board in boards:
+        if (
+            float(board.minimum_wave_height) <= wave_height
+            <= float(board.maximum_wave_height)
+        ):
+            return board
+    return None
+
+
+def build_forecasts(spot_forecast):
+    marine = spot_forecast['marine']
+    wind = spot_forecast['wind']
+    forecasts = []
+    now = timezone.localtime().replace(tzinfo=None)
+    # no need for all 168 hours
+    for index, time in enumerate(marine['time']):
+        forecast_time = datetime.fromisoformat(time)
+        if forecast_time >= now and forecast_time.hour in (6, 9, 12, 15, 18):
+            forecasts.append({
+                'spot': spot_forecast['spot'],
+                'time': forecast_time.strftime('%a %b %d, %I %p'),
+                'wave_height': marine['wave_height'][index],
+                'swell_height': marine['swell_wave_height'][index],
+                'swell_direction': marine['swell_wave_direction'][index],
+                'swell_period': marine['swell_wave_period'][index],
+                'wind_speed': wind['wind_speed_10m'][index],
+                'wind_direction': wind['wind_direction_10m'][index],
+                'tide': marine['sea_level_height_msl'][index],
+                'water_temperature': marine['sea_surface_temperature'][index],
+            })
+        if len(forecasts) == 10:
+            break
+    return forecasts
+
+
 def dashboard(request):
-    spots = SurfSpot.objects.all()
+    # spot selection
+    spots = list(SurfSpot.objects.all())
+    selected_spot = spots[0] if spots else None
     spot_id = request.GET.get('spot')
     if spot_id and spot_id.isdigit():
-        selected_spot = spots.filter(id=spot_id).first() or spots.first()
-    else:
-        selected_spot = spots.first()
+        selected_spot = next(
+            (spot for spot in spots if spot.id == int(spot_id)), selected_spot
+        )
 
-    forecasts = []
-    if selected_spot:
+    # forecast data
+    forecasts_by_spot = {}
+    if spots:
         try:
-            marine = get_marine_forecast(selected_spot)
-            wind = get_wind_forecast(selected_spot)
-            now = timezone.localtime().replace(tzinfo=None)
-            for index, time in enumerate(marine['time']):
-                forecast_time = datetime.fromisoformat(time)
-                if (
-                    forecast_time >= now
-                    and forecast_time.hour in (6, 9, 12, 15, 18)
-                ):
-                    forecasts.append({
-                        'time': forecast_time.strftime('%a %b %d, %I %p'),
-                        'wave_height': marine['wave_height'][index],
-                        'swell_height': marine['swell_wave_height'][index],
-                        'swell_direction': marine['swell_wave_direction'][index],
-                        'swell_period': marine['swell_wave_period'][index],
-                        'wind_speed': wind['wind_speed_10m'][index],
-                        'wind_direction': wind['wind_direction_10m'][index],
-                        'tide': marine['sea_level_height_msl'][index],
-                        'water_temperature': marine['sea_surface_temperature'][index],
-                    })
-                if len(forecasts) == 10:
-                    break
+            for spot_forecast in get_forecasts(spots):
+                forecasts_by_spot[spot_forecast['spot'].id] = build_forecasts(
+                    spot_forecast
+                )
         except RequestException:
             pass
+
+    # scoring
+    recommendation = None
+    spot_recommendation = None
+    recommended_board = None
+    all_forecasts = []
+    has_preferences = (
+        request.user.is_authenticated
+        and SpotPreference.objects.filter(user=request.user).exists()
+    )
+    for spot in spots:
+        preference = None
+        sessions = []
+        if request.user.is_authenticated:
+            preference = SpotPreference.objects.filter(
+                user=request.user, spot=spot
+            ).first()
+            sessions = SurfSession.objects.filter(
+                surfer=request.user,
+                spot=spot,
+                sessionconditions__isnull=False,
+            )
+
+        for forecast in forecasts_by_spot.get(spot.id, []):
+            forecast['score'] = forecast_score(forecast, preference, sessions)
+            if not has_preferences or preference:
+                all_forecasts.append(forecast)
+
+    # recommendations
+    forecasts = forecasts_by_spot.get(selected_spot.id, []) if selected_spot else []
+    if forecasts:
+        spot_recommendation = max(
+            forecasts, key=lambda forecast: forecast['score']
+        )
+
+    if all_forecasts:
+        recommendation = max(
+            all_forecasts, key=lambda forecast: forecast['score']
+        )
+
+        if request.user.is_authenticated:
+            boards = Surfboard.objects.filter(owner=request.user)
+            recommended_board = recommend_board(
+                boards, float(recommendation['wave_height'])
+            )
 
     page_data = {
         'spots': spots,
         'selected_spot': selected_spot,
         'forecasts': forecasts,
+        'recommendation': recommendation,
+        'spot_recommendation': spot_recommendation,
+        'recommended_board': recommended_board,
     }
     return render(request, 'dashboard.html', page_data)
 
@@ -125,8 +222,9 @@ def delete_spot(request, preference_id):
 
 def save_conditions(session):
     try:
-        marine = get_marine_forecast(session.spot)
-        wind = get_wind_forecast(session.spot)
+        forecast = get_forecasts([session.spot])[0]
+        marine = forecast['marine']
+        wind = forecast['wind']
     except RequestException:
         return
 
