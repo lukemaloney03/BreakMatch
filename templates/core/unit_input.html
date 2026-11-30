@@ -1,0 +1,12 @@
+<div class="form-group">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="input-group">
+        {{ field }}
+        <div class="input-group-append">
+            <span class="input-group-text">{{ unit }}</span>
+        </div>
+    </div>
+    {% for error in field.errors %}
+        <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+</div>

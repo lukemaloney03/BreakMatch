@@ -52,3 +52,18 @@ h1 {
 .jumbotron .form-col {
     padding: 0px;
 }
+
+.board-length .form-control {
+    min-width: 0;
+}
+
+.slider-values {
+    display: flex;
+    justify-content: space-between;
+}
+
+#id_rating {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}

@@ -1,0 +1,15 @@
+<div class="form-group slider-input">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    <div class="slider-values">
+        <span>{{ field.field.min_value }} {{ unit }}</span>
+        <strong>
+            <span id="{{ field.id_for_label }}-value">{{ field.value|default_if_none:field.field.initial }}</span>
+            {{ unit }}
+        </strong>
+        <span>{{ field.field.max_value }} {{ unit }}</span>
+    </div>
+    {% for error in field.errors %}
+        <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+</div>

@@ -52,7 +52,30 @@
             <h2>Add Board</h2>
             <form action="/boards/save/" method="POST">
                 {% csrf_token %}
-                {% bootstrap_form surfboard_form %}
+                {% bootstrap_field surfboard_form.name %}
+                {% bootstrap_field surfboard_form.board_type %}
+                <div class="form-group">
+                    <label>Length</label>
+                    <div class="input-group board-length">
+                        {{ surfboard_form.length_feet }}
+                        <div class="input-group-append">
+                            <span class="input-group-text">ft</span>
+                        </div>
+                        {{ surfboard_form.length_inches }}
+                        <div class="input-group-append">
+                            <span class="input-group-text">in</span>
+                        </div>
+                    </div>
+                    {% for error in surfboard_form.length_feet.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                    {% for error in surfboard_form.length_inches.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                {% include "core/unit_input.html" with field=surfboard_form.volume unit="L" %}
+                {% include "core/unit_input.html" with field=surfboard_form.minimum_wave_height unit="ft" %}
+                {% include "core/unit_input.html" with field=surfboard_form.maximum_wave_height unit="ft" %}
                 <button class="btn btn-primary" type="submit">Add Board</button>
             </form>
         </div>
@@ -74,10 +97,10 @@
                     {% for preference in spot_preferences %}
                         <tr>
                             <td>{{ preference.spot }}</td>
-                            <td>{{ preference.preferred_wave_height }}</td>
-                            <td>{{ preference.preferred_period }}</td>
-                            <td>{{ preference.preferred_wind_speed }}</td>
-                            <td>{{ preference.preferred_tide }}</td>
+                            <td>{{ preference.preferred_wave_height }} ft</td>
+                            <td>{{ preference.preferred_period }} s</td>
+                            <td>{{ preference.preferred_wind_speed }} mph</td>
+                            <td>{{ preference.preferred_tide }} ft</td>
                             <td>
                                 <form action="/spots/{{ preference.id }}/delete/" method="POST">
                                     {% csrf_token %}
@@ -96,7 +119,11 @@
             <h2>Save Spot</h2>
             <form action="/spots/save/" method="POST">
                 {% csrf_token %}
-                {% bootstrap_form spot_preference_form %}
+                {% bootstrap_field spot_preference_form.spot %}
+                {% include "core/slider_input.html" with field=spot_preference_form.preferred_wave_height unit="ft" %}
+                {% include "core/slider_input.html" with field=spot_preference_form.preferred_period unit="s" %}
+                {% include "core/slider_input.html" with field=spot_preference_form.preferred_wind_speed unit="mph" %}
+                {% include "core/slider_input.html" with field=spot_preference_form.preferred_tide unit="ft" %}
                 <button class="btn btn-primary" type="submit">Save Spot</button>
             </form>
         </div>
@@ -152,10 +179,23 @@
             <h2>Log Session</h2>
             <form action="/sessions/save/" method="POST">
                 {% csrf_token %}
-                {% bootstrap_form session_form %}
+                {% bootstrap_field session_form.spot %}
+                {% bootstrap_field session_form.board %}
+                {% bootstrap_field session_form.date_and_time %}
+                {% include "core/unit_input.html" with field=session_form.duration unit="min" %}
+                {% bootstrap_field session_form.rating %}
+                {% bootstrap_field session_form.notes %}
                 <button class="btn btn-primary" type="submit">Log Session</button>
             </form>
         </div>
     </main>
+    <script>
+        document.querySelectorAll('input[type="range"]').forEach(function(slider) {
+            var value = document.getElementById(slider.id + '-value');
+            slider.addEventListener('input', function() {
+                value.textContent = slider.value;
+            });
+        });
+    </script>
 </body>
 </html>
