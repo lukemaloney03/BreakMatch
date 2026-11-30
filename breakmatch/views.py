@@ -152,6 +152,17 @@ def dashboard(request):
                 boards, float(recommendation['wave_height'])
             )
 
+    # map data
+    map_spots = [
+        {
+            'id': spot.id,
+            'name': spot.name,
+            'latitude': float(spot.latitude),
+            'longitude': float(spot.longitude),
+        }
+        for spot in spots
+    ]
+
     page_data = {
         'spots': spots,
         'selected_spot': selected_spot,
@@ -159,6 +170,8 @@ def dashboard(request):
         'recommendation': recommendation,
         'spot_recommendation': spot_recommendation,
         'recommended_board': recommended_board,
+        'map_spots': map_spots,
+        'recommended_spot_id': recommendation['spot'].id if recommendation else None,
     }
     return render(request, 'dashboard.html', page_data)
 

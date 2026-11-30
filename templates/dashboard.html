@@ -4,6 +4,8 @@
     {% load static %}
     <meta charset="utf-8">
     {% include "core/bootstrap.html" %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
     <link rel="stylesheet" href="{%static 'breakmatch.css' %}" />
 </head>
 <body>
@@ -34,6 +36,9 @@
                     {% endif %}
                 </div>
             {% endif %}
+
+            <div id="map"></div>
+            {{ map_spots|json_script:"map-spots" }}
 
             <h2>{{ selected_spot.name }}</h2>
             {% if forecasts %}
@@ -76,5 +81,39 @@
             <p>Load the surf spot fixture to view forecasts.</p>
         {% endif %}
     </main>
+    {% if spots %}
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-providers@4.0.0/leaflet-providers.js"></script>
+    <script>
+        const spots = JSON.parse(document.getElementById('map-spots').textContent);
+        const recommendedSpotId = {{ recommended_spot_id|default:"null" }};
+        const selectedSpotId = {{ selected_spot.id }};
+        const map = L.map('map', { scrollWheelZoom: false });
+
+        L.tileLayer.provider('Esri.WorldStreetMap').addTo(map);
+
+        const bounds = [];
+        spots.forEach(spot => {
+            const recommended = spot.id === recommendedSpotId;
+            const selected = spot.id === selectedSpotId;
+            const marker = L.circleMarker([spot.latitude, spot.longitude], {
+                radius: recommended ? 10 : 7,
+                color: recommended ? '#dc3545' : '#087f8c',
+                fillColor: recommended ? '#dc3545' : '#087f8c',
+                fillOpacity: 0.85,
+                weight: selected ? 4 : 2,
+            }).addTo(map);
+
+            marker.bindTooltip(spot.name);
+            marker.on('click', () => window.location.href = '/?spot=' + spot.id);
+            if (recommended) {
+                marker.bindPopup('<strong>Recommended spot</strong><br>' + spot.name).openPopup();
+            }
+            bounds.push([spot.latitude, spot.longitude]);
+        });
+        map.fitBounds(bounds, { padding: [20, 20] });
+    </script>
+    {% endif %}
 </body>
 </html>

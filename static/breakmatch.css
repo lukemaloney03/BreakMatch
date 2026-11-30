@@ -9,18 +9,23 @@ h1 {
     padding-top: 6px;
 }
 
-div {
+.about {
     display: flex;
     gap: 20px;
 }
-img {
+.about img {
     width: 250px;
     height: 250px;
     border: 1.5px solid black;
 }
-div div {
+.about div {
     display: block;
     padding: 12px;
+}
+
+#map {
+    height: 420px;
+    margin-bottom: 24px;
 }
 
 .join {
