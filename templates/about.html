@@ -8,16 +8,21 @@
 </head>
 <body>
     {% include "core/navigation.html" %}
-    {% include "core/header.html" %}
-    <div class="about">
-        <img src="{%static 'selfie.jpg' %}"/>
-        <div>
-            <h3>About</h3>
+    <main class="container-fluid about">
+        <header>
+            <h1>About BreakMatch</h1>
+        </header>
+        <section class="about-content">
             <p>
-                Hi, my name is Luke Maloney. I'm from San Clemente, California and I'm currently majoring in Computer Science at Chico State.
-                Outside of class and work, I like to be outside whenever I can. Most of the time that means going for a run, hike, or going surfing.
+                BreakMatch is a surf forecast app for South Orange County. It compares upcoming conditions at seven local spots and recommends where and when to surf.
             </p>
-        </div>
-    </div>
+            <p>
+                Users can save boards, set preferred conditions, and log sessions. BreakMatch uses that information to make recommendations that fit each surfer.
+            </p>
+            <p>
+                Forecasts come from Open-Meteo and include waves, swell, wind, tide, and water temperature.
+            </p>
+        </section>
+    </main>
 </body>
 </html>

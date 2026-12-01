@@ -9,16 +9,16 @@
 </head>
 <body>
     {% include "core/navigation.html" %}
-    {% include "core/header.html" %}
-    <div class="container join">
-        <div class="jumbotron">
-            <h1>Join</h1>
+    <main class="container join">
+        <div class="account-form">
+            <h1>Create Account</h1>
             <form method="POST">
                 {% csrf_token %}
                 {% bootstrap_form join_form %}
-                <input type="submit" class="btn btn-primary" value="Join" />
+                <button class="btn btn-primary btn-block" type="submit">Create Account</button>
             </form>
+            <p class="account-link">Already have an account? <a href="/login/">Login</a>.</p>
         </div>
-    </div>
+    </main>
 </body>
 </html>

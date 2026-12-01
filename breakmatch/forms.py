@@ -119,6 +119,7 @@ class SpotPreferenceForm(forms.ModelForm):
             'preferred_wind_speed',
             'preferred_tide',
         )
+        widgets = {'spot': forms.Select(attrs={'id': 'id_preference_spot'})}
 
 
 class SurfSessionForm(forms.ModelForm):
@@ -152,6 +153,7 @@ class SurfSessionForm(forms.ModelForm):
             'notes',
         )
         widgets = {
+            'spot': forms.Select(attrs={'id': 'id_session_spot'}),
             'date_and_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
         }
 

@@ -6,188 +6,273 @@
     <meta charset="utf-8">
     {% include "core/bootstrap.html" %}
     <link rel="stylesheet" href="{%static 'breakmatch.css' %}" />
+    <link rel="stylesheet" href="{% static 'profile.css' %}" />
 </head>
 <body>
     {% include "core/navigation.html" %}
-    {% include "core/header.html" %}
-    <main class="container">
-        <h1>Profile</h1>
+    <main class="container-fluid profile">
+        <header>
+            <h1>Profile</h1>
+            <p>Manage boards, preferred conditions, and past sessions.</p>
+        </header>
 
-        <h2>My Boards</h2>
-        {% if surfboards %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Type</th>
-                        <th>Length</th>
-                        <th>Volume</th>
-                        <th>Wave range</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for surfboard in surfboards %}
-                        <tr>
-                            <td>{{ surfboard.name }}</td>
-                            <td>{{ surfboard.board_type }}</td>
-                            <td>{{ surfboard.length }}</td>
-                            <td>{{ surfboard.volume }} L</td>
-                            <td>{{ surfboard.minimum_wave_height }}–{{ surfboard.maximum_wave_height }} ft</td>
-                            <td>
-                                <form action="/boards/{{ surfboard.id }}/delete/" method="POST">
-                                    {% csrf_token %}
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>No boards saved yet.</p>
-        {% endif %}
-
-        <div class="jumbotron">
-            <h2>Add Board</h2>
-            <form action="/boards/save/" method="POST">
-                {% csrf_token %}
-                {% bootstrap_field surfboard_form.name %}
-                {% bootstrap_field surfboard_form.board_type %}
-                <div class="form-group">
-                    <label>Length</label>
-                    <div class="input-group board-length">
-                        {{ surfboard_form.length_feet }}
-                        <div class="input-group-append">
-                            <span class="input-group-text">ft</span>
-                        </div>
-                        {{ surfboard_form.length_inches }}
-                        <div class="input-group-append">
-                            <span class="input-group-text">in</span>
-                        </div>
+        <section class="profile-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>My Boards</h2>
+                <button class="btn btn-primary" type="button" data-toggle="modal"
+                    data-target="#board-modal">Add Board</button>
+            </div>
+            <div class="profile-table">
+                {% if surfboards %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Length</th>
+                                    <th>Volume</th>
+                                    <th>Wave range</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for surfboard in surfboards %}
+                                    <tr>
+                                        <td><strong>{{ surfboard.name }}</strong></td>
+                                        <td>{{ surfboard.board_type }}</td>
+                                        <td>{{ surfboard.length }}</td>
+                                        <td>{{ surfboard.volume }} L</td>
+                                        <td>{{ surfboard.minimum_wave_height }}–{{ surfboard.maximum_wave_height }} ft</td>
+                                        <td>
+                                            <form action="/boards/{{ surfboard.id }}/delete/" method="POST">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                    {% for error in surfboard_form.length_feet.errors %}
-                        <small class="text-danger">{{ error }}</small>
-                    {% endfor %}
-                    {% for error in surfboard_form.length_inches.errors %}
-                        <small class="text-danger">{{ error }}</small>
-                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">No boards saved yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="modal fade" id="board-modal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <form class="modal-content" action="/boards/save/" method="POST">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h3 class="modal-title">Add Board</h3>
+                            <button class="close" type="button" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-row">
+                                <div class="col-md-4">{% bootstrap_field surfboard_form.name %}</div>
+                                <div class="col-md-4">{% bootstrap_field surfboard_form.board_type %}</div>
+                                <div class="col-md-4 form-group">
+                                    <label>Length</label>
+                                    <div class="input-group board-length">
+                                        {{ surfboard_form.length_feet }}
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">ft</span>
+                                        </div>
+                                        {{ surfboard_form.length_inches }}
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">in</span>
+                                        </div>
+                                    </div>
+                                    {% for error in surfboard_form.length_feet.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                    {% for error in surfboard_form.length_inches.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-4">
+                                    {% include "core/unit_input.html" with field=surfboard_form.volume unit="L" %}
+                                </div>
+                                <div class="col-md-4">
+                                    {% include "core/unit_input.html" with field=surfboard_form.minimum_wave_height unit="ft" %}
+                                </div>
+                                <div class="col-md-4">
+                                    {% include "core/unit_input.html" with field=surfboard_form.maximum_wave_height unit="ft" %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-light" type="button" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-primary" type="submit">Add Board</button>
+                        </div>
+                    </form>
                 </div>
-                {% include "core/unit_input.html" with field=surfboard_form.volume unit="L" %}
-                {% include "core/unit_input.html" with field=surfboard_form.minimum_wave_height unit="ft" %}
-                {% include "core/unit_input.html" with field=surfboard_form.maximum_wave_height unit="ft" %}
-                <button class="btn btn-primary" type="submit">Add Board</button>
-            </form>
-        </div>
+            </div>
+        </section>
 
-        <h2>Saved Spots</h2>
-        {% if spot_preferences %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Spot</th>
-                        <th>Wave height</th>
-                        <th>Period</th>
-                        <th>Wind speed</th>
-                        <th>Tide</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for preference in spot_preferences %}
-                        <tr>
-                            <td>{{ preference.spot }}</td>
-                            <td>{{ preference.preferred_wave_height }} ft</td>
-                            <td>{{ preference.preferred_period }} s</td>
-                            <td>{{ preference.preferred_wind_speed }} mph</td>
-                            <td>{{ preference.preferred_tide }} ft</td>
-                            <td>
-                                <form action="/spots/{{ preference.id }}/delete/" method="POST">
-                                    {% csrf_token %}
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>No spots saved yet.</p>
-        {% endif %}
+        <section class="profile-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Saved Spots</h2>
+                <button class="btn btn-primary" type="button" data-toggle="modal"
+                    data-target="#spot-modal">Save Spot</button>
+            </div>
+            <div class="profile-table">
+                {% if spot_preferences %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Spot</th>
+                                    <th>Waves</th>
+                                    <th>Period</th>
+                                    <th>Wind</th>
+                                    <th>Tide</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for preference in spot_preferences %}
+                                    <tr>
+                                        <td><strong>{{ preference.spot }}</strong></td>
+                                        <td>{{ preference.preferred_wave_height }} ft</td>
+                                        <td>{{ preference.preferred_period }} s</td>
+                                        <td>{{ preference.preferred_wind_speed }} mph</td>
+                                        <td>{{ preference.preferred_tide }} ft</td>
+                                        <td>
+                                            <form action="/spots/{{ preference.id }}/delete/" method="POST">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-state">No spots saved yet.</p>
+                {% endif %}
+            </div>
 
-        <div class="jumbotron">
-            <h2>Save Spot</h2>
-            <form action="/spots/save/" method="POST">
-                {% csrf_token %}
-                {% bootstrap_field spot_preference_form.spot %}
-                {% include "core/slider_input.html" with field=spot_preference_form.preferred_wave_height unit="ft" %}
-                {% include "core/slider_input.html" with field=spot_preference_form.preferred_period unit="s" %}
-                {% include "core/slider_input.html" with field=spot_preference_form.preferred_wind_speed unit="mph" %}
-                {% include "core/slider_input.html" with field=spot_preference_form.preferred_tide unit="ft" %}
-                <button class="btn btn-primary" type="submit">Save Spot</button>
-            </form>
-        </div>
+            <div class="modal fade" id="spot-modal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <form class="modal-content" action="/spots/save/" method="POST">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h3 class="modal-title">Save Spot</h3>
+                            <button class="close" type="button" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            {% bootstrap_field spot_preference_form.spot %}
+                            <div class="form-row">
+                                <div class="col-md-6">
+                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_wave_height unit="ft" %}
+                                </div>
+                                <div class="col-md-6">
+                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_period unit="s" %}
+                                </div>
+                                <div class="col-md-6">
+                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_wind_speed unit="mph" %}
+                                </div>
+                                <div class="col-md-6">
+                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_tide unit="ft" %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-light" type="button" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-primary" type="submit">Save Spot</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
 
-        <h2>Surf Sessions</h2>
-        {% if sessions %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Spot</th>
-                        <th>Board</th>
-                        <th>Minutes</th>
-                        <th>Rating</th>
-                        <th>Conditions</th>
-                        <th>Notes</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for session in sessions %}
-                        <tr>
-                            <td>{{ session.date_and_time|date:"M j, Y g:i A" }}</td>
-                            <td>{{ session.spot }}</td>
-                            <td>{{ session.board|default:"—" }}</td>
-                            <td>{{ session.duration }}</td>
-                            <td>{{ session.rating }}/5</td>
-                            <td>
-                                {% if session.sessionconditions %}
-                                    {{ session.sessionconditions.wave_height }} ft waves,
-                                    {{ session.sessionconditions.swell_period }} s swell,
-                                    {{ session.sessionconditions.wind_speed }} mph wind
-                                {% else %}
-                                    —
-                                {% endif %}
-                            </td>
-                            <td>{{ session.notes|default:"—" }}</td>
-                            <td>
-                                <form action="/sessions/{{ session.id }}/delete/" method="POST">
-                                    {% csrf_token %}
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>No sessions logged yet.</p>
-        {% endif %}
+        <section class="profile-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Surf Sessions</h2>
+                <button class="btn btn-primary" type="button" data-toggle="modal"
+                    data-target="#session-modal">Log Session</button>
+            </div>
+            <div class="profile-table session-table">
+                {% if sessions %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Spot</th>
+                                    <th>Board</th>
+                                    <th>Minutes</th>
+                                    <th>Rating</th>
+                                    <th>Conditions</th>
+                                    <th>Notes</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in sessions %}
+                                    <tr>
+                                        <td>{{ session.date_and_time|date:"M j, Y g:i A" }}</td>
+                                        <td><strong>{{ session.spot }}</strong></td>
+                                        <td>{{ session.board|default:"—" }}</td>
+                                        <td>{{ session.duration }}</td>
+                                        <td>{{ session.rating }}/5</td>
+                                        <td>
+                                            {% if session.sessionconditions %}
+                                                {{ session.sessionconditions.wave_height }} ft waves,<br>
+                                                {{ session.sessionconditions.swell_period }} s swell,<br>
+                                                {{ session.sessionconditions.wind_speed }} mph wind
+                                            {% else %}—{% endif %}
+                                        </td>
+                                        <td>{{ session.notes|default:"—" }}</td>
+                                        <td>
+                                            <form action="/sessions/{{ session.id }}/delete/" method="POST">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-state">No sessions logged yet.</p>
+                {% endif %}
+            </div>
 
-        <div class="jumbotron">
-            <h2>Log Session</h2>
-            <form action="/sessions/save/" method="POST">
-                {% csrf_token %}
-                {% bootstrap_field session_form.spot %}
-                {% bootstrap_field session_form.board %}
-                {% bootstrap_field session_form.date_and_time %}
-                {% include "core/unit_input.html" with field=session_form.duration unit="min" %}
-                {% bootstrap_field session_form.rating %}
-                {% bootstrap_field session_form.notes %}
-                <button class="btn btn-primary" type="submit">Log Session</button>
-            </form>
-        </div>
+            <div class="modal fade" id="session-modal" tabindex="-1">
+                <div class="modal-dialog modal-xl">
+                    <form class="modal-content" action="/sessions/save/" method="POST">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h3 class="modal-title">Log Session</h3>
+                            <button class="close" type="button" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-row">
+                                <div class="col-lg-3 col-md-6">{% bootstrap_field session_form.spot %}</div>
+                                <div class="col-lg-3 col-md-6">{% bootstrap_field session_form.board %}</div>
+                                <div class="col-lg-3 col-md-6">{% bootstrap_field session_form.date_and_time %}</div>
+                                <div class="col-lg-3 col-md-6">
+                                    {% include "core/unit_input.html" with field=session_form.duration unit="min" %}
+                                </div>
+                                <div class="col-md-6">{% bootstrap_field session_form.rating %}</div>
+                                <div class="col-md-6">{% bootstrap_field session_form.notes %}</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-light" type="button" data-dismiss="modal">Cancel</button>
+                            <button class="btn btn-primary" type="submit">Log Session</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
     </main>
     <script>
         document.querySelectorAll('input[type="range"]').forEach(function(slider) {
@@ -196,6 +281,13 @@
                 value.textContent = slider.value;
             });
         });
+        {% if surfboard_form.errors %}
+            $('#board-modal').modal('show');
+        {% elif spot_preference_form.errors %}
+            $('#spot-modal').modal('show');
+        {% elif session_form.errors %}
+            $('#session-modal').modal('show');
+        {% endif %}
     </script>
 </body>
 </html>

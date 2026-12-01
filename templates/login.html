@@ -9,18 +9,16 @@
 </head>
 <body>
     {% include "core/navigation.html" %}
-    {% include "core/header.html" %}
-    <div class="container login">
-        <div class="jumbotron">
+    <main class="container login">
+        <div class="account-form">
             <h1>Login</h1>
             <form action="/login/" method="POST">
                 {% csrf_token %}
                 {% bootstrap_form login_form %}
-                <input type="submit" class="btn btn-primary" value="Login" />
-                <br/>
-                Click <a href="/join">here</a> to join.
+                <button class="btn btn-primary btn-block" type="submit">Login</button>
             </form>
+            <p class="account-link">New to BreakMatch? <a href="/join">Create an account</a>.</p>
         </div>
-    </div>
+    </main>
 </body>
 </html>

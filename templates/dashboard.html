@@ -7,78 +7,113 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
     <link rel="stylesheet" href="{%static 'breakmatch.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard.css' %}" />
 </head>
 <body>
     {% include "core/navigation.html" %}
-    {% include "core/header.html" %}
-    <main class="container">
-        <h1>Surf Forecast</h1>
+    <main class="container-fluid dashboard">
+        <header>
+            <strong class="section-name">South Orange County</strong>
+            <h1>Surf Forecast</h1>
+            <p>Compare local breaks and find the best upcoming conditions.</p>
+        </header>
 
         {% if spots %}
-            <form class="form-inline mb-4" method="GET">
-                <label class="mr-2" for="spot">Surf spot</label>
-                <select class="form-control mr-2" id="spot" name="spot">
-                    {% for spot in spots %}
-                        <option value="{{ spot.id }}" {% if spot == selected_spot %}selected{% endif %}>
-                            {{ spot.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-                <button class="btn btn-primary" type="submit">View Forecast</button>
-            </form>
-
             {% if recommendation %}
-                <div class="alert alert-info">
-                    <strong>Recommended:</strong>
-                    {{ recommendation.spot.name }} at {{ recommendation.time }}
-                    {% if recommended_board %}
-                        with {{ recommended_board.name }}
-                    {% endif %}
-                </div>
+                <section class="recommendation">
+                    <div>
+                        <strong class="section-name">Recommendation</strong>
+                        <h2>{{ recommendation.spot.name }}</h2>
+                        <p class="recommendation-time">{{ recommendation.time }}</p>
+                    </div>
+                    <div class="recommendation-stats">
+                        <span><strong>{{ recommendation.wave_height }} ft</strong> waves</span>
+                        <span><strong>{{ recommendation.swell_period }} s</strong> period</span>
+                        <span><strong>{{ recommendation.wind_speed }} mph</strong> wind</span>
+                        {% if recommended_board %}
+                            <span><strong>{{ recommended_board.name }}</strong> board</span>
+                        {% endif %}
+                    </div>
+                </section>
             {% endif %}
 
-            <div id="map"></div>
+            <section class="map-section">
+                <div class="spot-list">
+                    <div class="spot-list-header">
+                        <span class="section-name">Local breaks</span>
+                        <strong>{{ spots|length }} spots</strong>
+                    </div>
+                    {% for spot in spots %}
+                        <a class="spot-link {% if spot == selected_spot %}selected{% endif %}"
+                            href="/?spot={{ spot.id }}">
+                            <span>
+                                <strong>{{ spot.name }}</strong>
+                                <small>{{ spot.break_type }} · {{ spot.preferred_swell_direction }}° swell</small>
+                            </span>
+                            {% if spot.id == recommended_spot_id %}
+                                <span class="badge badge-primary">Best</span>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="map-wrap">
+                    <div id="map"></div>
+                    <div class="map-key">
+                        <span><i class="selected-key"></i>Selected</span>
+                        <span><i class="recommended-key"></i>Recommended</span>
+                    </div>
+                </div>
+            </section>
             {{ map_spots|json_script:"map-spots" }}
 
-            <h2>{{ selected_spot.name }}</h2>
-            {% if forecasts %}
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Time</th>
-                            <th>Waves</th>
-                            <th>Swell</th>
-                            <th>Wind</th>
-                            <th>Tide</th>
-                            <th>Water</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for forecast in forecasts %}
-                            <tr>
-                                <td>
-                                    {{ forecast.time }}
-                                    {% if forecast == spot_recommendation %}
-                                        <span class="badge badge-primary">Best here</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ forecast.wave_height }} ft</td>
-                                <td>
-                                    {{ forecast.swell_height }} ft at {{ forecast.swell_period }} s,
-                                    {{ forecast.swell_direction }}°
-                                </td>
-                                <td>{{ forecast.wind_speed }} mph, {{ forecast.wind_direction }}°</td>
-                                <td>{{ forecast.tide }} ft</td>
-                                <td>{{ forecast.water_temperature }}°C</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p>Forecast unavailable right now.</p>
-            {% endif %}
+            <section class="forecast">
+                <div class="forecast-header">
+                    <div>
+                        <span class="section-name">Upcoming conditions</span>
+                        <h2>{{ selected_spot.name }}</h2>
+                    </div>
+                </div>
+                {% if forecasts %}
+                    <div class="table-responsive">
+                        <table class="table forecast-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Waves</th>
+                                    <th>Swell</th>
+                                    <th>Wind</th>
+                                    <th>Tide</th>
+                                    <th>Water</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for forecast in forecasts %}
+                                    <tr {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>
+                                        <td>
+                                            {{ forecast.time }}
+                                            {% if forecast == spot_recommendation %}
+                                                <span class="badge badge-primary">Best here</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ forecast.wave_height }} ft</td>
+                                        <td>
+                                            {{ forecast.swell_height }} ft at {{ forecast.swell_period }} s,
+                                            {{ forecast.swell_direction }}°
+                                        </td>
+                                        <td>{{ forecast.wind_speed }} mph, {{ forecast.wind_direction }}°</td>
+                                        <td>{{ forecast.tide }} ft</td>
+                                        <td>{{ forecast.water_temperature }}°C</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-state">Forecast unavailable right now.</p>
+                {% endif %}
+            </section>
         {% else %}
-            <p>Load the surf spot fixture to view forecasts.</p>
+            <p class="empty-state">Load the surf spot fixture to view forecasts.</p>
         {% endif %}
     </main>
     {% if spots %}
@@ -91,28 +126,30 @@
         const selectedSpotId = {{ selected_spot.id }};
         const map = L.map('map', { scrollWheelZoom: false });
 
-        L.tileLayer.provider('Esri.WorldStreetMap').addTo(map);
+        L.tileLayer.provider('Esri.OceanBasemap').addTo(map);
 
         const bounds = [];
         spots.forEach(spot => {
             const recommended = spot.id === recommendedSpotId;
             const selected = spot.id === selectedSpotId;
             const marker = L.circleMarker([spot.latitude, spot.longitude], {
-                radius: recommended ? 10 : 7,
-                color: recommended ? '#dc3545' : '#087f8c',
-                fillColor: recommended ? '#dc3545' : '#087f8c',
-                fillOpacity: 0.85,
+                radius: selected ? 11 : recommended ? 9 : 7,
+                color: selected ? '#12323a' : '#ffffff',
+                fillColor: recommended ? '#e47735' : selected ? '#087f8c' : '#66858d',
+                fillOpacity: 1,
                 weight: selected ? 4 : 2,
             }).addTo(map);
 
-            marker.bindTooltip(spot.name);
+            marker.bindTooltip(spot.name, {
+                permanent: selected,
+                direction: 'top',
+                offset: [0, -10],
+                className: selected ? 'selected-spot-label' : '',
+            });
             marker.on('click', () => window.location.href = '/?spot=' + spot.id);
-            if (recommended) {
-                marker.bindPopup('<strong>Recommended spot</strong><br>' + spot.name).openPopup();
-            }
             bounds.push([spot.latitude, spot.longitude]);
         });
-        map.fitBounds(bounds, { padding: [20, 20] });
+        map.fitBounds(bounds, { padding: [50, 50] });
     </script>
     {% endif %}
 </body>

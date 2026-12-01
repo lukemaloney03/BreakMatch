@@ -1,0 +1,27 @@
+.profile-section {
+    margin-bottom: 42px;
+}
+
+.profile-table {
+    background: white;
+    border: 1px solid #d7e3e5;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+}
+
+.board-length .form-control {
+    min-width: 0;
+}
+
+#id_rating {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.session-table td:first-child,
+.session-table td:nth-child(6) {
+    min-width: 150px;
+}

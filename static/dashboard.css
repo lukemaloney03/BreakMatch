@@ -1,0 +1,202 @@
+/* small section labels */
+.section-name {
+    display: block;
+    margin-bottom: 4px;
+    color: #087f8c;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* recommendation */
+.recommendation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    background: white;
+    border: 1px solid #d7e3e5;
+    border-left: 5px solid #087f8c;
+}
+
+.recommendation h2,
+.recommendation p {
+    margin-bottom: 3px;
+}
+
+.recommendation-time,
+.recommendation-stats span {
+    color: #59717a;
+}
+
+.recommendation-stats {
+    display: flex;
+    gap: 48px;
+}
+
+.recommendation-stats strong {
+    display: block;
+    color: #12323a;
+}
+
+/* map and spot list */
+.map-section {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    margin-bottom: 28px;
+    background: white;
+    border: 1px solid #d7e3e5;
+    overflow: hidden;
+}
+
+.spot-list {
+    height: 500px;
+    overflow-y: auto;
+    border-right: 1px solid #d7e3e5;
+}
+
+.spot-list-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid #d7e3e5;
+}
+
+.spot-list-header strong {
+    font-size: 1.25rem;
+}
+
+.spot-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 20px;
+    color: #12323a;
+    border-bottom: 1px solid #d7e3e5;
+}
+
+.spot-link:hover,
+.spot-link.selected {
+    color: #12323a;
+    background: #e8f4f4;
+    text-decoration: none;
+}
+
+.spot-link.selected {
+    box-shadow: inset 4px 0 #087f8c;
+}
+
+.spot-link small {
+    display: block;
+    margin-top: 3px;
+    color: #59717a;
+}
+
+#map {
+    height: 500px;
+}
+
+.map-wrap {
+    position: relative;
+    min-width: 0;
+}
+
+.map-key {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 500;
+    display: flex;
+    gap: 12px;
+    padding: 7px 10px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #d7e3e5;
+    color: #12323a;
+    font-size: 0.8rem;
+}
+
+.map-key span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.map-key i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.selected-key {
+    background: #087f8c;
+    border: 2px solid #12323a;
+}
+
+.recommended-key {
+    background: #e47735;
+    border: 2px solid white;
+}
+
+.leaflet-tooltip.selected-spot-label {
+    color: #12323a;
+    font-weight: 700;
+}
+
+/* forecast */
+.forecast {
+    padding: 0 24px 8px;
+    background: white;
+    border: 1px solid #d7e3e5;
+}
+
+.forecast-header {
+    margin: 0 -24px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #d7e3e5;
+}
+
+.forecast-header h2 {
+    margin: 0;
+}
+
+.forecast-table td:first-child {
+    min-width: 190px;
+}
+
+.forecast-table td:nth-child(3),
+.forecast-table td:nth-child(4) {
+    min-width: 170px;
+}
+
+.best-forecast {
+    background: #e8f4f4;
+}
+
+/* smaller screens */
+@media (max-width: 768px) {
+    .recommendation {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .recommendation-stats {
+        flex-wrap: wrap;
+        gap: 20px 36px;
+    }
+
+    .map-section {
+        grid-template-columns: 1fr;
+    }
+
+    .spot-list {
+        height: 280px;
+        border-right: 0;
+        border-bottom: 1px solid #d7e3e5;
+    }
+
+    #map {
+        height: 340px;
+    }
+}
