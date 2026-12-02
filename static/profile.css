@@ -21,7 +21,10 @@
     gap: 16px;
 }
 
-.session-table td:first-child,
-.session-table td:nth-child(6) {
+.session-table td:first-child {
     min-width: 150px;
+}
+
+.session-table td:nth-child(6) {
+    min-width: 240px;
 }

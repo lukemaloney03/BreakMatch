@@ -25,6 +25,7 @@ def get_forecasts(spots):
                 'sea_surface_temperature'
             ),
             'length_unit': 'imperial',
+            'temperature_unit': 'fahrenheit',
             'timezone': 'America/Los_Angeles',
             'forecast_days': 7,
         },

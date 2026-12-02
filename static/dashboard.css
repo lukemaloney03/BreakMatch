@@ -44,7 +44,7 @@
 /* map and spot list */
 .map-section {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 420px minmax(0, 1fr);
     margin-bottom: 28px;
     background: white;
     border: 1px solid #d7e3e5;
@@ -91,6 +91,24 @@
     display: block;
     margin-top: 3px;
     color: #59717a;
+}
+
+.spot-info {
+    min-width: 0;
+}
+
+.spot-info .badge {
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.spot-forecast {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.spot-forecast strong {
+    display: block;
 }
 
 #map {
@@ -160,17 +178,51 @@
     margin: 0;
 }
 
-.forecast-table td:first-child {
-    min-width: 190px;
+.forecast-table {
+    white-space: nowrap;
 }
 
-.forecast-table td:nth-child(3),
-.forecast-table td:nth-child(4) {
-    min-width: 170px;
+.forecast-table th,
+.forecast-table td {
+    min-width: 125px;
+    text-align: center;
+}
+
+.forecast-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 110px;
+    background: white;
+    text-align: left;
+}
+
+.forecast-table thead th {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.forecast-table thead small,
+.forecast-table thead .badge,
+.forecast-table tbody small {
+    display: block;
+    margin-top: 3px;
 }
 
 .best-forecast {
-    background: #e8f4f4;
+    background: #e8f4f4 !important;
+}
+
+.fit-good {
+    color: #087f8c;
+}
+
+.fit-fair {
+    color: #9a6500;
+}
+
+.fit-poor {
+    color: #a33a3a;
 }
 
 /* smaller screens */

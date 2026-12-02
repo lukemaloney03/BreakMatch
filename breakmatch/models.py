@@ -8,6 +8,10 @@ class SurfSpot(models.Model):
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
     break_type = models.CharField(max_length=30)
     preferred_swell_direction = models.PositiveSmallIntegerField()
+    swell_tolerance = models.PositiveSmallIntegerField(default=45)
+    swell_exposure = models.DecimalField(
+        max_digits=3, decimal_places=2, default=1
+    )
 
     def __str__(self):
         return self.name
@@ -30,9 +34,6 @@ class SpotPreference(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     spot = models.ForeignKey(SurfSpot, on_delete=models.CASCADE)
     preferred_wave_height = models.DecimalField(max_digits=4, decimal_places=1)
-    preferred_period = models.DecimalField(max_digits=4, decimal_places=1)
-    preferred_wind_speed = models.DecimalField(max_digits=4, decimal_places=1)
-    preferred_tide = models.DecimalField(max_digits=4, decimal_places=1)
 
     class Meta:
         unique_together = ("user", "spot")
@@ -48,6 +49,15 @@ class SurfSession(models.Model):
     duration = models.PositiveIntegerField()
     rating = models.PositiveSmallIntegerField()
     notes = models.TextField(blank=True)
+
+    @property
+    def duration_display(self):
+        hours, minutes = divmod(self.duration, 60)
+        if hours and minutes:
+            return f'{hours} hr {minutes} min'
+        if hours:
+            return f'{hours} hr'
+        return f'{minutes} min'
 
 
 class SessionConditions(models.Model):

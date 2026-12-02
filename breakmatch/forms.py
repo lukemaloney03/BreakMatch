@@ -68,7 +68,9 @@ class SurfboardForm(forms.ModelForm):
     )
     volume = number_field(10, 150)
     minimum_wave_height = number_field(0, 20)
+    minimum_wave_height.label = 'Minimum surf height'
     maximum_wave_height = number_field(0, 20)
+    maximum_wave_height.label = 'Maximum surf height'
 
     class Meta:
         model = Surfboard
@@ -88,7 +90,7 @@ class SurfboardForm(forms.ModelForm):
         if minimum is not None and maximum is not None and minimum > maximum:
             self.add_error(
                 'maximum_wave_height',
-                'Maximum wave height must be at least the minimum.',
+                'Maximum surf height must be at least the minimum.',
             )
         return cleaned_data
 
@@ -106,19 +108,11 @@ class SurfboardForm(forms.ModelForm):
 
 class SpotPreferenceForm(forms.ModelForm):
     preferred_wave_height = slider_field(0, 20, 3)
-    preferred_period = slider_field(1, 25, 12)
-    preferred_wind_speed = slider_field(0, 40, 5, '1')
-    preferred_tide = slider_field(-3, 10, 1)
+    preferred_wave_height.label = 'Preferred surf height'
 
     class Meta:
         model = SpotPreference
-        fields = (
-            'spot',
-            'preferred_wave_height',
-            'preferred_period',
-            'preferred_wind_speed',
-            'preferred_tide',
-        )
+        fields = ('spot', 'preferred_wave_height')
         widgets = {'spot': forms.Select(attrs={'id': 'id_preference_spot'})}
 
 

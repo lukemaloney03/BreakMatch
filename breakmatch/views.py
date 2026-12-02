@@ -22,20 +22,88 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 
 
+DIRECTIONS = (
+    'N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE',
+    'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW',
+)
+
+
+def direction_name(degrees):
+    return DIRECTIONS[round(float(degrees) / 22.5) % 16]
+
+
+def direction_difference(first, second):
+    difference = abs(float(first) - float(second))
+    return min(difference, 360 - difference)
+
+
+def wind_condition(direction, spot):
+    offshore_direction = (spot.preferred_swell_direction + 180) % 360
+    difference = direction_difference(direction, offshore_direction)
+    if difference <= 60:
+        return 'offshore'
+    if difference >= 120:
+        return 'onshore'
+    return 'cross-shore'
+
+
+def swell_fit(direction, spot):
+    difference = direction_difference(
+        direction, spot.preferred_swell_direction
+    )
+    if difference <= spot.swell_tolerance / 2:
+        return 'good'
+    if difference <= spot.swell_tolerance:
+        return 'fair'
+    return 'poor'
+
+
+def spot_wave_height(height, direction, spot):
+    difference = direction_difference(
+        direction, spot.preferred_swell_direction
+    )
+    # bad angle still gets some swell
+    missed_window = max(0, difference - spot.swell_tolerance)
+    direction_factor = max(
+        0.35, 1 - missed_window / 90
+    )
+    return float(height) * float(spot.swell_exposure) * direction_factor
+
+
+def wave_range(height):
+    low = int(float(height) + 0.5)
+    return f'{low}-{low + 1} ft'
+
+
 def forecast_score(forecast, preference, sessions):
     wave_height = float(forecast['wave_height'])
     swell_period = float(forecast['swell_period'])
     wind_speed = float(forecast['wind_speed'])
+    preferred_wave_height = (
+        float(preference.preferred_wave_height) if preference else 3
+    )
+    swell_difference = direction_difference(
+        forecast['swell_direction'],
+        forecast['spot'].preferred_swell_direction,
+    )
+    swell_penalty = (
+        4 * swell_difference / forecast['spot'].swell_tolerance
+    )
+    offshore_direction = (
+        forecast['spot'].preferred_swell_direction + 180
+    ) % 360
+    wind_difference = direction_difference(
+        forecast['wind_direction'], offshore_direction
+    )
+    wind_direction_penalty = wind_speed * wind_difference / 180
 
-    if preference:
-        score = -(
-            abs(wave_height - float(preference.preferred_wave_height))
-            + abs(swell_period - float(preference.preferred_period))
-            + abs(wind_speed - float(preference.preferred_wind_speed))
-            + abs(float(forecast['tide']) - float(preference.preferred_tide))
-        )
-    else:
-        score = swell_period - wind_speed
+    score = (
+        swell_period
+        - abs(wave_height - preferred_wave_height)
+        - wind_speed
+        - wind_direction_penalty
+        - swell_penalty
+    )
 
     # close enough to something they already rated
     for session in sessions:
@@ -43,6 +111,9 @@ def forecast_score(forecast, preference, sessions):
         if (
             abs(wave_height - float(conditions.wave_height)) <= 1
             and abs(swell_period - float(conditions.swell_period)) <= 2
+            and direction_difference(
+                forecast['swell_direction'], conditions.swell_direction
+            ) <= 20
         ):
             score += session.rating - 3
 
@@ -50,13 +121,17 @@ def forecast_score(forecast, preference, sessions):
 
 
 def recommend_board(boards, wave_height):
+    best_board = None
+    best_distance = None
     for board in boards:
-        if (
-            float(board.minimum_wave_height) <= wave_height
-            <= float(board.maximum_wave_height)
-        ):
-            return board
-    return None
+        minimum = float(board.minimum_wave_height)
+        maximum = float(board.maximum_wave_height)
+        if minimum <= wave_height <= maximum:
+            distance = abs(wave_height - (minimum + maximum) / 2)
+            if best_distance is None or distance < best_distance:
+                best_board = board
+                best_distance = distance
+    return best_board
 
 
 def build_forecasts(spot_forecast):
@@ -68,15 +143,35 @@ def build_forecasts(spot_forecast):
     for index, time in enumerate(marine['time']):
         forecast_time = datetime.fromisoformat(time)
         if forecast_time >= now and forecast_time.hour in (6, 9, 12, 15, 18):
+            swell_direction = marine['swell_wave_direction'][index]
+            wind_direction = wind['wind_direction_10m'][index]
+            swell = swell_fit(swell_direction, spot_forecast['spot'])
+            wind_state = wind_condition(wind_direction, spot_forecast['spot'])
+            surf_height = spot_wave_height(
+                marine['wave_height'][index],
+                swell_direction,
+                spot_forecast['spot'],
+            )
+            forecast_hour = forecast_time.strftime('%I %p').lstrip('0')
             forecasts.append({
                 'spot': spot_forecast['spot'],
-                'time': forecast_time.strftime('%a %b %d, %I %p'),
-                'wave_height': marine['wave_height'][index],
+                'time': (
+                    f"{forecast_time.strftime('%a %b %d')}, {forecast_hour}"
+                ),
+                'day': forecast_time.strftime('%a %m/%d'),
+                'hour': forecast_hour,
+                'wave_height': surf_height,
+                'wave_range': wave_range(surf_height),
                 'swell_height': marine['swell_wave_height'][index],
-                'swell_direction': marine['swell_wave_direction'][index],
+                'swell_range': wave_range(marine['swell_wave_height'][index]),
+                'swell_direction': swell_direction,
+                'swell_direction_name': direction_name(swell_direction),
+                'swell_fit': swell,
                 'swell_period': marine['swell_wave_period'][index],
                 'wind_speed': wind['wind_speed_10m'][index],
-                'wind_direction': wind['wind_direction_10m'][index],
+                'wind_direction': wind_direction,
+                'wind_direction_name': direction_name(wind_direction),
+                'wind_condition': wind_state,
                 'tide': marine['sea_level_height_msl'][index],
                 'water_temperature': marine['sea_surface_temperature'][index],
             })
@@ -88,6 +183,8 @@ def build_forecasts(spot_forecast):
 def dashboard(request):
     # spot selection
     spots = list(SurfSpot.objects.all())
+    for spot in spots:
+        spot.swell_direction = direction_name(spot.preferred_swell_direction)
     selected_spot = spots[0] if spots else None
     spot_id = request.GET.get('spot')
     if spot_id and spot_id.isdigit():
@@ -111,10 +208,6 @@ def dashboard(request):
     spot_recommendation = None
     recommended_board = None
     all_forecasts = []
-    has_preferences = (
-        request.user.is_authenticated
-        and SpotPreference.objects.filter(user=request.user).exists()
-    )
     for spot in spots:
         preference = None
         sessions = []
@@ -128,10 +221,14 @@ def dashboard(request):
                 sessionconditions__isnull=False,
             )
 
-        for forecast in forecasts_by_spot.get(spot.id, []):
+        spot_forecasts = forecasts_by_spot.get(spot.id, [])
+        for forecast in spot_forecasts:
             forecast['score'] = forecast_score(forecast, preference, sessions)
-            if not has_preferences or preference:
-                all_forecasts.append(forecast)
+            all_forecasts.append(forecast)
+        if spot_forecasts:
+            spot.best_forecast = max(
+                spot_forecasts, key=lambda forecast: forecast['score']
+            )
 
     # recommendations
     forecasts = forecasts_by_spot.get(selected_spot.id, []) if selected_spot else []
@@ -189,12 +286,37 @@ def profile_data(
         session_form = SurfSessionForm()
 
     session_form.fields['board'].queryset = Surfboard.objects.filter(owner=user)
+    sessions = list(
+        SurfSession.objects.filter(surfer=user).select_related(
+            'spot', 'board', 'sessionconditions'
+        )
+    )
+    for session in sessions:
+        try:
+            conditions = session.sessionconditions
+        except SessionConditions.DoesNotExist:
+            continue
+        conditions.wave_range = wave_range(conditions.wave_height)
+        conditions.swell_range = wave_range(conditions.swell_height)
+        conditions.swell_direction_name = direction_name(
+            conditions.swell_direction
+        )
+        conditions.swell_fit = swell_fit(
+            conditions.swell_direction, session.spot
+        )
+        conditions.wind_direction_name = direction_name(
+            conditions.wind_direction
+        )
+        conditions.wind_condition = wind_condition(
+            conditions.wind_direction, session.spot
+        )
+
     return {
         'surfboards': Surfboard.objects.filter(owner=user),
         'surfboard_form': surfboard_form,
         'spot_preferences': SpotPreference.objects.filter(user=user),
         'spot_preference_form': spot_preference_form,
-        'sessions': SurfSession.objects.filter(surfer=user),
+        'sessions': sessions,
         'session_form': session_form,
     }
 
@@ -276,7 +398,11 @@ def save_conditions(session):
 
     SessionConditions.objects.create(
         session=session,
-        wave_height=marine['wave_height'][index],
+        wave_height=spot_wave_height(
+            marine['wave_height'][index],
+            marine['swell_wave_direction'][index],
+            session.spot,
+        ),
         swell_height=marine['swell_wave_height'][index],
         swell_direction=marine['swell_wave_direction'][index],
         swell_period=marine['swell_wave_period'][index],

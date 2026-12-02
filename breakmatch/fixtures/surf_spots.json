@@ -7,7 +7,9 @@
       "latitude": "33.471572",
       "longitude": "-117.719919",
       "break_type": "Reef",
-      "preferred_swell_direction": 215
+      "preferred_swell_direction": 215,
+      "swell_tolerance": 75,
+      "swell_exposure": "1.00"
     }
   },
   {
@@ -18,7 +20,9 @@
       "latitude": "33.466000",
       "longitude": "-117.714000",
       "break_type": "Beach",
-      "preferred_swell_direction": 215
+      "preferred_swell_direction": 215,
+      "swell_tolerance": 60,
+      "swell_exposure": "0.90"
     }
   },
   {
@@ -29,7 +33,9 @@
       "latitude": "33.458411",
       "longitude": "-117.674175",
       "break_type": "Point",
-      "preferred_swell_direction": 195
+      "preferred_swell_direction": 195,
+      "swell_tolerance": 35,
+      "swell_exposure": "0.55"
     }
   },
   {
@@ -40,7 +46,9 @@
       "latitude": "33.416110",
       "longitude": "-117.617500",
       "break_type": "Reef",
-      "preferred_swell_direction": 210
+      "preferred_swell_direction": 210,
+      "swell_tolerance": 75,
+      "swell_exposure": "1.00"
     }
   },
   {
@@ -51,7 +59,9 @@
       "latitude": "33.419690",
       "longitude": "-117.620140",
       "break_type": "Beach",
-      "preferred_swell_direction": 215
+      "preferred_swell_direction": 215,
+      "swell_tolerance": 65,
+      "swell_exposure": "0.90"
     }
   },
   {
@@ -62,7 +72,9 @@
       "latitude": "33.429811",
       "longitude": "-117.631261",
       "break_type": "Beach",
-      "preferred_swell_direction": 220
+      "preferred_swell_direction": 220,
+      "swell_tolerance": 60,
+      "swell_exposure": "0.85"
     }
   },
   {
@@ -73,7 +85,48 @@
       "latitude": "33.406887",
       "longitude": "-117.608690",
       "break_type": "Beach",
-      "preferred_swell_direction": 210
+      "preferred_swell_direction": 210,
+      "swell_tolerance": 70,
+      "swell_exposure": "0.95"
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 8,
+    "fields": {
+      "name": "Brooks Street",
+      "latitude": "33.533000",
+      "longitude": "-117.778000",
+      "break_type": "Reef",
+      "preferred_swell_direction": 195,
+      "swell_tolerance": 30,
+      "swell_exposure": "1.00"
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 9,
+    "fields": {
+      "name": "Rockpile",
+      "latitude": "33.543300",
+      "longitude": "-117.791200",
+      "break_type": "Reef",
+      "preferred_swell_direction": 225,
+      "swell_tolerance": 60,
+      "swell_exposure": "0.90"
+    }
+  },
+  {
+    "model": "breakmatch.surfspot",
+    "pk": 10,
+    "fields": {
+      "name": "Thalia Street",
+      "latitude": "33.536500",
+      "longitude": "-117.782200",
+      "break_type": "Reef",
+      "preferred_swell_direction": 200,
+      "swell_tolerance": 80,
+      "swell_exposure": "0.80"
     }
   }
 ]

@@ -27,9 +27,19 @@
                         <p class="recommendation-time">{{ recommendation.time }}</p>
                     </div>
                     <div class="recommendation-stats">
-                        <span><strong>{{ recommendation.wave_height }} ft</strong> waves</span>
-                        <span><strong>{{ recommendation.swell_period }} s</strong> period</span>
-                        <span><strong>{{ recommendation.wind_speed }} mph</strong> wind</span>
+                        <span><strong>{{ recommendation.wave_range }}</strong> estimated surf</span>
+                        <span>
+                            <strong>{{ recommendation.swell_direction_name }} @ {{ recommendation.swell_period|floatformat:"0" }} s</strong>
+                            swell
+                        </span>
+                        <span>
+                            <strong>{{ recommendation.wind_speed|floatformat:"0" }} mph {{ recommendation.wind_direction_name }}</strong>
+                            {{ recommendation.wind_condition }} wind
+                        </span>
+                        <span>
+                            <strong class="fit-{{ recommendation.swell_fit }}">{{ recommendation.swell_fit|title }}</strong>
+                            swell match
+                        </span>
                         {% if recommended_board %}
                             <span><strong>{{ recommended_board.name }}</strong> board</span>
                         {% endif %}
@@ -46,12 +56,23 @@
                     {% for spot in spots %}
                         <a class="spot-link {% if spot == selected_spot %}selected{% endif %}"
                             href="/?spot={{ spot.id }}">
-                            <span>
-                                <strong>{{ spot.name }}</strong>
-                                <small>{{ spot.break_type }} · {{ spot.preferred_swell_direction }}° swell</small>
+                            <span class="spot-info">
+                                <strong>
+                                    {{ spot.name }}
+                                    {% if spot.id == recommended_spot_id %}
+                                        <span class="badge badge-primary">Best</span>
+                                    {% endif %}
+                                </strong>
+                                <small>{{ spot.break_type }} · best on {{ spot.swell_direction }} swell</small>
                             </span>
-                            {% if spot.id == recommended_spot_id %}
-                                <span class="badge badge-primary">Best</span>
+                            {% if spot.best_forecast %}
+                                <span class="spot-forecast">
+                                    <strong>{{ spot.best_forecast.wave_range }}</strong>
+                                    <small>
+                                        {{ spot.best_forecast.swell_fit|title }} ·
+                                        {{ spot.best_forecast.day }} {{ spot.best_forecast.hour }}
+                                    </small>
+                                </span>
                             {% endif %}
                         </a>
                     {% endfor %}
@@ -78,33 +99,63 @@
                         <table class="table forecast-table">
                             <thead>
                                 <tr>
-                                    <th>Time</th>
-                                    <th>Waves</th>
-                                    <th>Swell</th>
-                                    <th>Wind</th>
-                                    <th>Tide</th>
-                                    <th>Water</th>
+                                    <th>Conditions</th>
+                                    {% for forecast in forecasts %}
+                                        <th {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>
+                                            {{ forecast.day }}
+                                            <small>{{ forecast.hour }}</small>
+                                            {% if forecast == spot_recommendation %}
+                                                <span class="badge badge-primary">Best</span>
+                                            {% endif %}
+                                        </th>
+                                    {% endfor %}
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for forecast in forecasts %}
-                                    <tr {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>
-                                        <td>
-                                            {{ forecast.time }}
-                                            {% if forecast == spot_recommendation %}
-                                                <span class="badge badge-primary">Best here</span>
-                                            {% endif %}
+                                <tr>
+                                    <th>Estimated surf</th>
+                                    {% for forecast in forecasts %}
+                                        <td {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>{{ forecast.wave_range }}</td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <th>Swell</th>
+                                    {% for forecast in forecasts %}
+                                        <td {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>
+                                            {{ forecast.swell_range }} {{ forecast.swell_direction_name }}
+                                            <small>@ {{ forecast.swell_period|floatformat:"0" }} s</small>
                                         </td>
-                                        <td>{{ forecast.wave_height }} ft</td>
-                                        <td>
-                                            {{ forecast.swell_height }} ft at {{ forecast.swell_period }} s,
-                                            {{ forecast.swell_direction }}°
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <th>Wind</th>
+                                    {% for forecast in forecasts %}
+                                        <td {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>
+                                            {{ forecast.wind_speed|floatformat:"0" }} mph {{ forecast.wind_direction_name }}
+                                            <small>{{ forecast.wind_condition }}</small>
                                         </td>
-                                        <td>{{ forecast.wind_speed }} mph, {{ forecast.wind_direction }}°</td>
-                                        <td>{{ forecast.tide }} ft</td>
-                                        <td>{{ forecast.water_temperature }}°C</td>
-                                    </tr>
-                                {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <th>Tide</th>
+                                    {% for forecast in forecasts %}
+                                        <td {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>{{ forecast.tide|floatformat:"1" }} ft</td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <th>Water</th>
+                                    {% for forecast in forecasts %}
+                                        <td {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>{{ forecast.water_temperature|floatformat:"0" }}°F</td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <th>Swell match</th>
+                                    {% for forecast in forecasts %}
+                                        <td {% if forecast == spot_recommendation %}class="best-forecast"{% endif %}>
+                                            <strong class="fit-{{ forecast.swell_fit }}">{{ forecast.swell_fit|title }}</strong>
+                                        </td>
+                                    {% endfor %}
+                                </tr>
                             </tbody>
                         </table>
                     </div>

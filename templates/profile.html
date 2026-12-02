@@ -32,7 +32,7 @@
                                     <th>Type</th>
                                     <th>Length</th>
                                     <th>Volume</th>
-                                    <th>Wave range</th>
+                                    <th>Surf range</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -126,10 +126,7 @@
                             <thead>
                                 <tr>
                                     <th>Spot</th>
-                                    <th>Waves</th>
-                                    <th>Period</th>
-                                    <th>Wind</th>
-                                    <th>Tide</th>
+                                    <th>Preferred surf</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -138,9 +135,6 @@
                                     <tr>
                                         <td><strong>{{ preference.spot }}</strong></td>
                                         <td>{{ preference.preferred_wave_height }} ft</td>
-                                        <td>{{ preference.preferred_period }} s</td>
-                                        <td>{{ preference.preferred_wind_speed }} mph</td>
-                                        <td>{{ preference.preferred_tide }} ft</td>
                                         <td>
                                             <form action="/spots/{{ preference.id }}/delete/" method="POST">
                                                 {% csrf_token %}
@@ -158,7 +152,7 @@
             </div>
 
             <div class="modal fade" id="spot-modal" tabindex="-1">
-                <div class="modal-dialog modal-lg">
+                <div class="modal-dialog">
                     <form class="modal-content" action="/spots/save/" method="POST">
                         {% csrf_token %}
                         <div class="modal-header">
@@ -167,20 +161,7 @@
                         </div>
                         <div class="modal-body">
                             {% bootstrap_field spot_preference_form.spot %}
-                            <div class="form-row">
-                                <div class="col-md-6">
-                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_wave_height unit="ft" %}
-                                </div>
-                                <div class="col-md-6">
-                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_period unit="s" %}
-                                </div>
-                                <div class="col-md-6">
-                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_wind_speed unit="mph" %}
-                                </div>
-                                <div class="col-md-6">
-                                    {% include "core/slider_input.html" with field=spot_preference_form.preferred_tide unit="ft" %}
-                                </div>
-                            </div>
+                            {% include "core/slider_input.html" with field=spot_preference_form.preferred_wave_height unit="ft" %}
                         </div>
                         <div class="modal-footer">
                             <button class="btn btn-light" type="button" data-dismiss="modal">Cancel</button>
@@ -206,7 +187,7 @@
                                     <th>Date</th>
                                     <th>Spot</th>
                                     <th>Board</th>
-                                    <th>Minutes</th>
+                                    <th>Duration</th>
                                     <th>Rating</th>
                                     <th>Conditions</th>
                                     <th>Notes</th>
@@ -219,13 +200,20 @@
                                         <td>{{ session.date_and_time|date:"M j, Y g:i A" }}</td>
                                         <td><strong>{{ session.spot }}</strong></td>
                                         <td>{{ session.board|default:"—" }}</td>
-                                        <td>{{ session.duration }}</td>
+                                        <td>{{ session.duration_display }}</td>
                                         <td>{{ session.rating }}/5</td>
                                         <td>
                                             {% if session.sessionconditions %}
-                                                {{ session.sessionconditions.wave_height }} ft waves,<br>
-                                                {{ session.sessionconditions.swell_period }} s swell,<br>
-                                                {{ session.sessionconditions.wind_speed }} mph wind
+                                                <strong>{{ session.sessionconditions.wave_range }} surf</strong><br>
+                                                {{ session.sessionconditions.swell_range }}
+                                                {{ session.sessionconditions.swell_direction_name }}
+                                                @ {{ session.sessionconditions.swell_period|floatformat:"0" }} s ·
+                                                {{ session.sessionconditions.swell_fit|title }} match<br>
+                                                {{ session.sessionconditions.wind_speed|floatformat:"0" }} mph
+                                                {{ session.sessionconditions.wind_direction_name }} ·
+                                                {{ session.sessionconditions.wind_condition }}<br>
+                                                {{ session.sessionconditions.sea_level|floatformat:"1" }} ft tide ·
+                                                {{ session.sessionconditions.water_temperature|floatformat:"0" }}°F water
                                             {% else %}—{% endif %}
                                         </td>
                                         <td>{{ session.notes|default:"—" }}</td>
