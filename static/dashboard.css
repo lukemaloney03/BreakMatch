@@ -156,11 +156,6 @@
     border: 2px solid white;
 }
 
-.leaflet-tooltip.selected-spot-label {
-    color: #12323a;
-    font-weight: 700;
-}
-
 /* forecast */
 .forecast {
     padding: 0 24px 8px;

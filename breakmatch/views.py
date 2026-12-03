@@ -205,7 +205,6 @@ def dashboard(request):
 
     # scoring
     recommendation = None
-    spot_recommendation = None
     recommended_board = None
     all_forecasts = []
     for spot in spots:
@@ -222,6 +221,7 @@ def dashboard(request):
             )
 
         spot_forecasts = forecasts_by_spot.get(spot.id, [])
+        spot.forecasts = spot_forecasts
         for forecast in spot_forecasts:
             forecast['score'] = forecast_score(forecast, preference, sessions)
             all_forecasts.append(forecast)
@@ -231,12 +231,6 @@ def dashboard(request):
             )
 
     # recommendations
-    forecasts = forecasts_by_spot.get(selected_spot.id, []) if selected_spot else []
-    if forecasts:
-        spot_recommendation = max(
-            forecasts, key=lambda forecast: forecast['score']
-        )
-
     if all_forecasts:
         recommendation = max(
             all_forecasts, key=lambda forecast: forecast['score']
@@ -262,9 +256,7 @@ def dashboard(request):
     page_data = {
         'spots': spots,
         'selected_spot': selected_spot,
-        'forecasts': forecasts,
         'recommendation': recommendation,
-        'spot_recommendation': spot_recommendation,
         'recommended_board': recommended_board,
         'map_spots': map_spots,
         'recommended_spot_id': recommendation['spot'].id if recommendation else None,
