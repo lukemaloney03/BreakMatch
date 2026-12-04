@@ -9,6 +9,7 @@
       "break_type": "Reef",
       "preferred_swell_direction": 215,
       "swell_tolerance": 75,
+      "quality": 3,
       "swell_exposure": "1.00"
     }
   },
@@ -22,6 +23,7 @@
       "break_type": "Beach",
       "preferred_swell_direction": 215,
       "swell_tolerance": 60,
+      "quality": 2,
       "swell_exposure": "0.90"
     }
   },
@@ -35,6 +37,7 @@
       "break_type": "Point",
       "preferred_swell_direction": 195,
       "swell_tolerance": 35,
+      "quality": 1,
       "swell_exposure": "0.55"
     }
   },
@@ -48,6 +51,7 @@
       "break_type": "Reef",
       "preferred_swell_direction": 210,
       "swell_tolerance": 75,
+      "quality": 3,
       "swell_exposure": "1.00"
     }
   },
@@ -61,6 +65,7 @@
       "break_type": "Beach",
       "preferred_swell_direction": 215,
       "swell_tolerance": 65,
+      "quality": 2,
       "swell_exposure": "0.90"
     }
   },
@@ -74,6 +79,7 @@
       "break_type": "Beach",
       "preferred_swell_direction": 220,
       "swell_tolerance": 60,
+      "quality": 2,
       "swell_exposure": "0.85"
     }
   },
@@ -87,6 +93,7 @@
       "break_type": "Beach",
       "preferred_swell_direction": 210,
       "swell_tolerance": 70,
+      "quality": 1,
       "swell_exposure": "0.95"
     }
   },
@@ -100,6 +107,7 @@
       "break_type": "Reef",
       "preferred_swell_direction": 195,
       "swell_tolerance": 30,
+      "quality": 2,
       "swell_exposure": "1.00"
     }
   },
@@ -113,6 +121,7 @@
       "break_type": "Reef",
       "preferred_swell_direction": 225,
       "swell_tolerance": 60,
+      "quality": 2,
       "swell_exposure": "0.90"
     }
   },
@@ -126,6 +135,7 @@
       "break_type": "Reef",
       "preferred_swell_direction": 200,
       "swell_tolerance": 80,
+      "quality": 2,
       "swell_exposure": "0.80"
     }
   }

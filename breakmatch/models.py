@@ -9,6 +9,7 @@ class SurfSpot(models.Model):
     break_type = models.CharField(max_length=30)
     preferred_swell_direction = models.PositiveSmallIntegerField()
     swell_tolerance = models.PositiveSmallIntegerField(default=45)
+    quality = models.PositiveSmallIntegerField(default=2)
     swell_exposure = models.DecimalField(
         max_digits=3, decimal_places=2, default=1
     )

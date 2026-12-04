@@ -103,6 +103,7 @@ def forecast_score(forecast, preference, sessions):
         - wind_speed
         - wind_direction_penalty
         - swell_penalty
+        + (forecast['spot'].quality - 2)
     )
 
     # close enough to something they already rated
