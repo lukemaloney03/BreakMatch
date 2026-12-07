@@ -193,8 +193,6 @@ def build_forecasts(spot_forecast):
                 'tide': marine['sea_level_height_msl'][index],
                 'water_temperature': marine['sea_surface_temperature'][index],
             })
-        if len(forecasts) == 10:
-            break
     return forecasts
 
 
