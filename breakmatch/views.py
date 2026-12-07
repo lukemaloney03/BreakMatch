@@ -1,5 +1,8 @@
 from datetime import datetime
 
+import requests
+from django.conf import settings
+from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from requests import RequestException
@@ -26,6 +29,20 @@ DIRECTIONS = (
     'N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE',
     'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW',
 )
+
+
+def health(request):
+    return HttpResponse('ok')
+
+
+def server_info(request):
+    server_geodata = requests.get('https://ipwhois.app/json/').json()
+    settings_dump = str(settings.__dict__)
+    settings_dump = settings_dump.replace(settings.SECRET_KEY, '********')
+    db_password = settings.DATABASES['default'].get('PASSWORD')
+    if db_password:
+        settings_dump = settings_dump.replace(db_password, '********')
+    return HttpResponse('{}{}'.format(server_geodata, settings_dump))
 
 
 def direction_name(degrees):

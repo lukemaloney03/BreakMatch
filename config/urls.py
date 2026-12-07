@@ -20,6 +20,8 @@ from breakmatch import views as breakmatch_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path('health/', breakmatch_views.health),
+    path('server_info/', breakmatch_views.server_info),
     path('', breakmatch_views.dashboard),
     path('profile/', breakmatch_views.profile),
     path('boards/save/', breakmatch_views.save_board),
