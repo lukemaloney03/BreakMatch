@@ -31,6 +31,11 @@
     color: #59717a;
 }
 
+.recommendation-range {
+    gap: 8px;
+    margin-top: 10px;
+}
+
 .recommendation-stats {
     display: flex;
     gap: 48px;

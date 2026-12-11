@@ -25,6 +25,15 @@
                         <strong class="section-name">Recommendation</strong>
                         <h2>{{ recommendation.spot.name }}</h2>
                         <p class="recommendation-time">{{ recommendation.time }}</p>
+                        <form method="get" class="form-inline recommendation-range">
+                            <input type="hidden" name="spot" value="{{ selected_spot.id }}">
+                            <label for="days">When</label>
+                            <select id="days" name="days" class="form-control form-control-sm" onchange="this.form.submit()">
+                                <option value="1" {% if recommendation_days == 1 %}selected{% endif %}>Next 24 hours</option>
+                                <option value="3" {% if recommendation_days == 3 %}selected{% endif %}>Next 3 days</option>
+                                <option value="7" {% if recommendation_days == 7 %}selected{% endif %}>Next 7 days</option>
+                            </select>
+                        </form>
                     </div>
                     <div class="recommendation-stats">
                         <span><strong>{{ recommendation.wave_range }}</strong> estimated surf</span>
@@ -55,7 +64,7 @@
                     </div>
                     {% for spot in spots %}
                         <a class="spot-link {% if spot == selected_spot %}selected{% endif %}"
-                            href="/?spot={{ spot.id }}" data-spot-id="{{ spot.id }}">
+                            href="/?spot={{ spot.id }}&days={{ recommendation_days }}" data-spot-id="{{ spot.id }}">
                             <span class="spot-info">
                                 <strong>
                                     {{ spot.name }}
@@ -227,7 +236,9 @@
                 });
             });
 
-            window.history.replaceState(null, '', '/?spot=' + spotId);
+            const url = new URL(window.location);
+            url.searchParams.set('spot', spotId);
+            window.history.replaceState(null, '', url);
         }
 
         document.querySelectorAll('.spot-link').forEach(link => {

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import requests
 from django.conf import settings
@@ -184,6 +184,7 @@ def build_forecasts(spot_forecast):
             forecast_hour = forecast_time.strftime('%I %p').lstrip('0')
             forecasts.append({
                 'spot': spot_forecast['spot'],
+                'date_time': forecast_time,
                 'time': (
                     f"{forecast_time.strftime('%a %b %d')}, {forecast_hour}"
                 ),
@@ -220,6 +221,15 @@ def dashboard(request):
             (spot for spot in spots if spot.id == int(spot_id)), selected_spot
         )
 
+    recommendation_days = request.GET.get('days', '1')
+    if recommendation_days not in ('1', '3', '7'):
+        recommendation_days = '1'
+    recommendation_days = int(recommendation_days)
+    recommendation_cutoff = (
+        timezone.localtime().replace(tzinfo=None)
+        + timedelta(days=recommendation_days)
+    )
+
     # forecast data
     forecasts_by_spot = {}
     if spots:
@@ -234,7 +244,7 @@ def dashboard(request):
     # scoring
     recommendation = None
     recommended_board = None
-    all_forecasts = []
+    recommendation_forecasts = []
     for spot in spots:
         preference = None
         sessions = []
@@ -252,16 +262,21 @@ def dashboard(request):
         spot.forecasts = spot_forecasts
         for forecast in spot_forecasts:
             forecast['score'] = forecast_score(forecast, preference, sessions)
-            all_forecasts.append(forecast)
-        if spot_forecasts:
+        forecasts_in_range = [
+            forecast for forecast in spot_forecasts
+            if forecast['date_time'] <= recommendation_cutoff
+        ]
+        recommendation_forecasts.extend(forecasts_in_range)
+        if forecasts_in_range:
             spot.best_forecast = max(
-                spot_forecasts, key=lambda forecast: forecast['score']
+                forecasts_in_range, key=lambda forecast: forecast['score']
             )
 
     # recommendations
-    if all_forecasts:
+    if recommendation_forecasts:
         recommendation = max(
-            all_forecasts, key=lambda forecast: forecast['score']
+            recommendation_forecasts,
+            key=lambda forecast: forecast['score'],
         )
 
         if request.user.is_authenticated:
@@ -286,6 +301,7 @@ def dashboard(request):
         'selected_spot': selected_spot,
         'recommendation': recommendation,
         'recommended_board': recommended_board,
+        'recommendation_days': recommendation_days,
         'map_spots': map_spots,
         'recommended_spot_id': recommendation['spot'].id if recommendation else None,
     }
