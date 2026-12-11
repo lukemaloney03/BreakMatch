@@ -16,6 +16,7 @@ docker run -d \
     -p 80:80 \
     -e DEBUG=False \
     -e ALLOWED_HOSTS='*' \
+    -e CSRF_TRUSTED_ORIGINS='https://breakmatch.surf https://www.breakmatch.surf' \
     -e DB_NAME=breakmatch \
     -e DB_USER=breakmatch \
     -e DB_PASSWORD="$DB_PASSWORD" \
