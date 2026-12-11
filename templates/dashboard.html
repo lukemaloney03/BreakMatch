@@ -33,7 +33,7 @@
                             swell
                         </span>
                         <span>
-                            <strong>{{ recommendation.wind_speed|floatformat:"0" }} mph {{ recommendation.wind_direction_name }}</strong>
+                            <strong>{{ recommendation.wind_speed_label }} mph {{ recommendation.wind_direction_name }}</strong>
                             {{ recommendation.wind_condition }} wind
                         </span>
                         <span>
@@ -133,7 +133,7 @@
                                         <th>Wind</th>
                                         {% for forecast in spot.forecasts %}
                                             <td {% if forecast == spot.best_forecast %}class="best-forecast"{% endif %}>
-                                                {{ forecast.wind_speed|floatformat:"0" }} mph {{ forecast.wind_direction_name }}
+                                                {{ forecast.wind_speed_label }} mph {{ forecast.wind_direction_name }}
                                                 <small>{{ forecast.wind_condition }}</small>
                                             </td>
                                         {% endfor %}

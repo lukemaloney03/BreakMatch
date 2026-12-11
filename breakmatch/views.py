@@ -54,7 +54,9 @@ def direction_difference(first, second):
     return min(difference, 360 - difference)
 
 
-def wind_condition(direction, spot):
+def wind_condition(speed, direction, spot):
+    if float(speed) < 1:
+        return 'calm'
     offshore_direction = (spot.preferred_swell_direction + 180) % 360
     difference = direction_difference(direction, offshore_direction)
     if difference <= 60:
@@ -62,6 +64,12 @@ def wind_condition(direction, spot):
     if difference >= 120:
         return 'onshore'
     return 'cross-shore'
+
+
+def wind_speed_label(speed):
+    if float(speed) < 1:
+        return '<1'
+    return f'{float(speed):.0f}'
 
 
 def swell_fit(direction, spot):
@@ -164,7 +172,10 @@ def build_forecasts(spot_forecast):
             swell_direction = marine['swell_wave_direction'][index]
             wind_direction = wind['wind_direction_10m'][index]
             swell = swell_fit(swell_direction, spot_forecast['spot'])
-            wind_state = wind_condition(wind_direction, spot_forecast['spot'])
+            wind_speed = wind['wind_speed_10m'][index]
+            wind_state = wind_condition(
+                wind_speed, wind_direction, spot_forecast['spot']
+            )
             surf_height = spot_wave_height(
                 marine['wave_height'][index],
                 swell_direction,
@@ -186,7 +197,8 @@ def build_forecasts(spot_forecast):
                 'swell_direction_name': direction_name(swell_direction),
                 'swell_fit': swell,
                 'swell_period': marine['swell_wave_period'][index],
-                'wind_speed': wind['wind_speed_10m'][index],
+                'wind_speed': wind_speed,
+                'wind_speed_label': wind_speed_label(wind_speed),
                 'wind_direction': wind_direction,
                 'wind_direction_name': direction_name(wind_direction),
                 'wind_condition': wind_state,
@@ -316,8 +328,9 @@ def profile_data(
             conditions.wind_direction
         )
         conditions.wind_condition = wind_condition(
-            conditions.wind_direction, session.spot
+            conditions.wind_speed, conditions.wind_direction, session.spot
         )
+        conditions.wind_speed_label = wind_speed_label(conditions.wind_speed)
 
     return {
         'surfboards': Surfboard.objects.filter(owner=user),
