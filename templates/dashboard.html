@@ -205,12 +205,12 @@
 
             markers[spot.id] = marker;
             marker.bindTooltip(spot.name);
-            marker.on('click', () => selectSpot(spot.id));
+            marker.on('click', () => selectSpot(spot.id, true));
             bounds.push([spot.latitude, spot.longitude]);
         });
         map.fitBounds(bounds, { padding: [30, 30] });
 
-        function selectSpot(spotId) {
+        function selectSpot(spotId, scrollToForecast = false) {
             selectedSpotId = spotId;
 
             document.querySelectorAll('.spot-link').forEach(link => {
@@ -239,12 +239,18 @@
             const url = new URL(window.location);
             url.searchParams.set('spot', spotId);
             window.history.replaceState(null, '', url);
+
+            if (scrollToForecast) {
+                document.querySelector(
+                    `.forecast-panel[data-spot-id="${spotId}"]`
+                ).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         document.querySelectorAll('.spot-link').forEach(link => {
             link.addEventListener('click', event => {
                 event.preventDefault();
-                selectSpot(Number(link.dataset.spotId));
+                selectSpot(Number(link.dataset.spotId), true);
             });
         });
 
